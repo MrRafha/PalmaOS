@@ -148,11 +148,12 @@ Regras:
 **Objetivo:** primeiro modelo real.
 
 - [ ] Coletar no **modo suporte (câmera frontal)**: pelo menos 3 pessoas, as 5 classes, ~150+ amostras por classe no total. Seguir as dicas de [`dataset/README.md`](../dataset/README.md), principalmente o `outro` (transições) e a pinça quase fechada
-- [ ] Juntar os CSVs de cada aparelho/pessoa num só `features.csv`
-- [ ] Colab: `MODO = "csv"`, executar tudo
-- [ ] Registrar em `docs/resultados.md`: acurácia e F1 por modelo (Regressão Logística, Random Forest, MLP), matriz de confusão, limiar escolhido
-- [ ] Copiar `model.tflite`, `labels.txt` e `feature_spec.json` para `trained_model/` e `app/assets/model/`
-- [ ] O `features.csv` pode ir para o repositório (só números); fotos, nunca
+  - 02/12: só 1 pessoa por enquanto (1116 amostras). Treino 1 feito assim; retreinar quando houver mais pessoas. Ver [resultados](resultados.md)
+- [x] Juntar os CSVs de cada aparelho/pessoa num só `features.csv`
+- [x] Colab: `MODO = "csv"`, executar tudo
+- [x] Registrar em `docs/resultados.md`: acurácia e F1 por modelo (Regressão Logística, Random Forest, MLP), matriz de confusão, limiar escolhido
+- [x] Copiar `model.tflite`, `labels.txt` e `feature_spec.json` para `trained_model/` e `app/assets/model/`
+- [x] O `features.csv` pode ir para o repositório (só números); fotos, nunca
 
 **Pronto quando:** F1 macro no teste (pessoas nunca vistas) **≥ 0,85**. Se ficar abaixo, coletar mais dados das classes que mais confundem antes de seguir.
 
