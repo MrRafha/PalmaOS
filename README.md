@@ -52,6 +52,7 @@ Detalhes em [`docs/gestos.md`](docs/gestos.md).
 
 | Documento | Conteúdo |
 |---|---|
+| [**Plano de implementação**](docs/plano-de-implementacao.md) | Roteiro por etapas, com tarefas e critérios de pronto |
 | [Visão geral](docs/visao-geral.md) | Problema, proposta, o que o projeto é e o que não é |
 | [Gestos](docs/gestos.md) | Vocabulário de gestos, cursor e máquina de estados |
 | [Modo óculos](docs/modo-oculos.md) | Como funciona com o Cardboard, limitações e decisões |
