@@ -41,12 +41,10 @@ class _LandmarksDebugViewState extends State<LandmarksDebugView> {
           const Center(child: CircularProgressIndicator()),
         _ => Stack(
           children: [
-            Center(
-              child: HandPreview(
-                controller: controller,
-                frame: vm.frame,
-                espelhar: vm.isFrontal,
-              ),
+            CameraFundo(
+              controller: controller,
+              frame: vm.frame,
+              espelhar: vm.isFrontal,
             ),
             Positioned(
               top: MediaQuery.paddingOf(context).top + 8,
@@ -58,12 +56,6 @@ class _LandmarksDebugViewState extends State<LandmarksDebugView> {
               right: 8,
               child: _LogComandos(gestos: gestos),
             ),
-            if (gestos.cursor case final cursor?)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(painter: _CursorPainter(cursor)),
-                ),
-              ),
             if (vm.frame?.pose case final pose?)
               Positioned(
                 left: 16,
@@ -201,29 +193,4 @@ class _LogComandos extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Cursor do motor de gestos, em coordenadas normalizadas da tela.
-class _CursorPainter extends CustomPainter {
-  _CursorPainter(this.cursor);
-
-  final Offset cursor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final centro = Offset(cursor.dx * size.width, cursor.dy * size.height);
-    canvas
-      ..drawCircle(centro, 18, Paint()..color = Colors.white70)
-      ..drawCircle(
-        centro,
-        18,
-        Paint()
-          ..color = Colors.deepPurple
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_CursorPainter old) => old.cursor != cursor;
 }

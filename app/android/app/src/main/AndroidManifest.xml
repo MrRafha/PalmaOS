@@ -2,11 +2,17 @@
     <!-- Câmera: rastreamento da mão e app Câmera -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <!-- Galeria: Android 13+ usa READ_MEDIA_IMAGES; até o 12, READ_EXTERNAL_STORAGE -->
+    <!-- Galeria: Android 13+ usa READ_MEDIA_IMAGES; até o 12, READ_EXTERNAL_STORAGE.
+         O photo_manager exige READ_MEDIA_VIDEO junto, mesmo lendo só fotos. -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
+    <!-- App Câmera: salvar fotos na galeria até o Android 9 -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <application
         android:label="PalmaOS"

@@ -1,5 +1,6 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:hand_detection/hand_detection.dart'
     show CameraFrameRotation, FpsCounter;
 
@@ -79,7 +80,57 @@ class HandTrackingViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> iniciar() async {
+  /// Liga câmera e detector. Pode ser chamado por várias telas: se já está
+  /// rodando (ou iniciando), não faz nada.
+  Future<void> iniciar() {
+    if (_estado == EstadoRastreamento.rodando && _camera.controller != null) {
+      return Future.value();
+    }
+    return _inicio ??= _iniciar().whenComplete(() => _inicio = null);
+  }
+
+  Future<void>? _inicio;
+  bool _pausado = false;
+
+  /// Solta a câmera (app em segundo plano ou outro app usando a câmera,
+  /// como o `image_picker` do Laboratório).
+  Future<void> pausar() async {
+    if (_pausado || _liberado) return;
+    _pausado = true;
+    await _inicio;
+    _frame = null;
+    await _camera.liberar();
+    _estado = EstadoRastreamento.iniciando;
+    if (!_liberado) notifyListeners();
+  }
+
+  /// Reabre a câmera do mesmo lado depois de [pausar].
+  Future<void> retomar() async {
+    if (!_pausado || _liberado) return;
+    _pausado = false;
+    await iniciar();
+  }
+
+  /// Ajusta câmera e detector à orientação da interface: paisagem no modo
+  /// óculos, retrato no suporte. No modo óculos usa sempre a traseira.
+  Future<void> definirOrientacao(
+    DeviceOrientation orientacao, {
+    bool forcarTraseira = false,
+  }) async {
+    await _inicio;
+    await _camera.travarOrientacao(orientacao);
+    await _detector.reiniciarRastreamento();
+    if (forcarTraseira && _camera.isFrontal && podeTrocarCamera) {
+      await trocarCamera();
+    }
+    _frame = null;
+    if (!_liberado) notifyListeners();
+  }
+
+  /// Tira uma foto com a câmera do rastreamento.
+  Future<XFile> tirarFoto() => _camera.tirarFoto(_aoReceberFrame);
+
+  Future<void> _iniciar() async {
     _estado = EstadoRastreamento.iniciando;
     _erro = null;
     notifyListeners();
@@ -142,6 +193,7 @@ class HandTrackingViewModel extends ChangeNotifier {
         imagem,
         sensorOrientation: _camera.sensorOrientation,
         isFrontal: _camera.isFrontal,
+        orientacaoAparelho: _camera.orientacao,
       );
     } catch (e) {
       // Um frame com erro não deve derrubar o stream.

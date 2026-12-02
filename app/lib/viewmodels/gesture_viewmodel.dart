@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show Offset;
+import 'dart:ui' show Offset, Size;
 
 import 'package:flutter/foundation.dart';
 
@@ -34,10 +34,21 @@ class GestureViewModel extends ChangeNotifier {
   HandFrame? _ultimoFrame;
   Offset? _posicaoCursor;
 
-  /// Posição do cursor na tela, normalizada (0–1); `null` = sem cursor.
+  /// Ponta do indicador suavizada, normalizada na imagem da câmera (0–1) e
+  /// já espelhada na frontal; `null` = sem cursor. O shell converte para a
+  /// tela com `coverParaTela` e [tamanhoImagem].
   Offset? get cursor => _posicaoCursor;
+
+  /// Tamanho da imagem do último frame (para mapear o cursor na tela).
+  Size get tamanhoImagem => _ultimoFrame?.tamanhoImagem ?? Size.zero;
   HandPose? get poseEstavel => _suavizador.estavel;
   EstadoGesto get estado => _maquina.estado;
+
+  /// Progresso (0–1) de voltar (mão aberta parada) ou início (punho).
+  double? get progressoSegurar => _maquina.progressoSegurar;
+
+  /// O anel está na segunda volta do punho (sair do modo óculos).
+  bool get segurandoParaSair => _maquina.segurandoParaSair;
   Stream<GestureCommand> get comandos => _comandos.stream;
 
   /// Últimos comandos (mais recente primeiro), com o tempo em que saíram.
@@ -54,6 +65,7 @@ class GestureViewModel extends ChangeNotifier {
   /// ficar do ponto de vista do usuário (como o preview espelhado).
   @visibleForTesting
   void processar(HandFrame frame, {bool espelhar = false}) {
+    _ultimoFrame = frame;
     final agora = _agora();
     final pontos = frame.pontos;
     final pose = _suavizador.adicionar(pontos == null ? null : frame.pose);

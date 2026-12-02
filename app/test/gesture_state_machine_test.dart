@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show Offset, Size;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -134,8 +135,12 @@ void main() {
 
       final longo = Simulador()
         ..durante(HandPose.punho, const Duration(milliseconds: 1600))
-        ..durante(HandPose.punho, const Duration(seconds: 2));
+        ..durante(HandPose.punho, const Duration(milliseconds: 1000));
       expect(longo.nomes, ['inicio']);
+
+      // Segurando até 3 s também sai do modo óculos, uma vez só.
+      longo.durante(HandPose.punho, const Duration(seconds: 3));
+      expect(longo.nomes, ['inicio', 'sairOculos']);
     });
 
     test('deslize rápido para a esquerda gera proximaPagina; lento não', () {
@@ -154,6 +159,16 @@ void main() {
       final lento = Simulador()
         ..frames(HandPose.aberta, 60, pulso: (i) => Offset(0.2 + i * 0.0066, 0.5));
       expect(lento.nomes, isEmpty);
+    });
+
+    test('deslize continua valendo com frames de "outro" no meio', () {
+      final s = Simulador()
+        ..frames(HandPose.aberta, 3, pulso: (_) => const Offset(0.2, 0.5))
+        ..frames(HandPose.aberta, 1, pulso: (_) => const Offset(0.25, 0.5))
+        ..frames(HandPose.outro, 2, pulso: (i) => Offset(0.31 + i * 0.06, 0.5))
+        ..frames(null, 1)
+        ..frames(HandPose.aberta, 3, pulso: (_) => const Offset(0.5, 0.5));
+      expect(s.nomes, ['paginaAnterior']);
     });
 
     test('nenhum comando no intervalo de 400 ms após outro', () {
@@ -217,19 +232,43 @@ void main() {
   });
 
   group('cursor', () {
-    test('canto da área ativa vira canto da tela; fora dela, fica na borda', () {
-      final c = CursorMapper();
-      expect(c.mapear(const Offset(0.2, 0.2)), const Offset(0, 0));
-      expect(c.mapear(const Offset(0.8, 0.8)), const Offset(1, 1));
-      expect(c.mapear(const Offset(0.5, 0.5)), const Offset(0.5, 0.5));
-      expect(c.mapear(const Offset(0.02, 0.97)), const Offset(0, 1));
+    test('cover: centro vai ao centro e o que foi cortado fica na borda', () {
+      // Imagem 3:4 numa tela 9:20: a imagem é ampliada pela altura e as
+      // laterais são cortadas.
+      const imagem = Size(240, 320);
+      const tela = Size(360, 800);
+      expect(
+        coverParaTela(const Offset(0.5, 0.5), imagem, tela),
+        const Offset(180, 400),
+      );
+      expect(coverParaTela(const Offset(0.5, 0), imagem, tela).dy, 0);
+      expect(coverParaTela(const Offset(0.5, 1), imagem, tela).dy, 800);
+      // Largura ampliada = 240 × 2,5 = 600; cortam-se 120 px de cada lado.
+      expect(coverParaTela(const Offset(0.6, 0.5), imagem, tela).dx, 240);
+      expect(coverParaTela(const Offset(0.05, 0.5), imagem, tela).dx, 0);
+      expect(coverParaTela(const Offset(0.95, 0.5), imagem, tela).dx, 360);
     });
 
-    test('a EMA aproxima o cursor aos poucos', () {
-      final c = CursorMapper();
-      c.atualizar(const Offset(0.2, 0.5), Duration.zero); // tela x = 0
-      final p = c.atualizar(const Offset(0.8, 0.5), passo); // alvo x = 1
-      expect(p.dx, closeTo(0.35, 1e-9));
+    test('One Euro: parado tira o tremor, em movimento quase não atrasa', () {
+      final parado = FiltroUmEuro();
+      var t = Duration.zero;
+      var desvioMax = 0.0;
+      for (var i = 0; i < 40; i++) {
+        final ruido = i.isEven ? 0.01 : -0.01; // tremor de ±1%
+        final y = parado.filtrar(0.5 + ruido, t);
+        if (i > 5) desvioMax = math.max(desvioMax, (y - 0.5).abs());
+        t += passo;
+      }
+      expect(desvioMax, lessThan(0.005));
+
+      final movendo = FiltroUmEuro();
+      t = Duration.zero;
+      var y = 0.0;
+      for (var i = 0; i < 15; i++) {
+        y = movendo.filtrar(i * 0.04, t); // ~1,2 larguras/s
+        t += passo;
+      }
+      expect(y, closeTo(14 * 0.04, 0.03)); // atraso de menos de 1 frame
     });
 
     test('congelado no início da pinça', () {
@@ -274,7 +313,7 @@ void main() {
 
       enviar(HandPose.apontar, 4);
       expect(vm.poseEstavel, HandPose.apontar);
-      expect(vm.cursor!.dx, closeTo((0.7 - 0.2) / 0.6, 1e-9));
+      expect(vm.cursor!.dx, closeTo(0.7, 1e-9));
       enviar(HandPose.pinca, 5);
       enviar(HandPose.apontar, 4);
       await Future<void>.delayed(Duration.zero);
