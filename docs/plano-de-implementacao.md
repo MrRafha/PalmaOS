@@ -113,9 +113,9 @@ Arquivos:
 - `test/fixtures/test_vectors.json`
 
 Tarefas:
-- [ ] Rodar o notebook em `MODO = "demo"` no Colab e copiar `trained_model/test_vectors.json` para `app/test/fixtures/`
-- [ ] Teste: para cada caso, `extract(pontos_px)` bate com `features` com tolerância `1e-4`
-- [ ] Teste: pontos girados, transladados e escalados geram as mesmas features (invariância)
+- [x] Rodar o notebook em `MODO = "demo"` no Colab e copiar `trained_model/test_vectors.json` para `app/test/fixtures/`
+- [x] Teste: para cada caso, `extract(pontos_px)` bate com `features` com tolerância `1e-4`
+- [x] Teste: pontos girados, transladados e escalados geram as mesmas features (invariância)
 
 **Pronto quando:** `flutter test` passa. Isso roda sem celular, então dá para fazer no PC.
 
