@@ -131,13 +131,13 @@ Arquivos:
 - `lib/views/apps/coleta_view.dart`: preview com os pontos, campo do nome da pessoa, seletor de classe, botão gravar, contadores, botão exportar (`share_plus`)
 
 Regras:
-- [ ] Contagem regressiva de 3 s antes de gravar (tempo de posicionar a mão)
-- [ ] Grava no máximo **5 amostras por segundo** (frames seguidos são quase iguais)
-- [ ] Só grava frames **com mão detectada**
-- [ ] Grava por 10 s e para sozinho
-- [ ] Contador por classe e por câmera na tela
-- [ ] Botão "desfazer última gravação" (apaga as linhas da última sessão)
-- [ ] Coluna `camera` = `frontal` ou `traseira`
+- [x] Contagem regressiva de 3 s antes de gravar (tempo de posicionar a mão)
+- [x] Grava no máximo **5 amostras por segundo** (frames seguidos são quase iguais)
+- [x] Só grava frames **com mão detectada**
+- [x] Grava por 10 s e para sozinho
+- [x] Contador por classe e por câmera na tela
+- [x] Botão "desfazer última gravação" (apaga as linhas da última sessão)
+- [x] Coluna `camera` = `frontal` ou `traseira`
 
 **Pronto quando:** dá para gravar as 5 classes, exportar o CSV e ele abre no notebook com `MODO = "csv"` sem erro.
 
