@@ -84,16 +84,16 @@ Pesquisa feita em 01/12/2026 nos dois candidatos:
 **Objetivo:** ver os 21 pontos desenhados sobre a câmera em tempo real, nas duas câmeras, e medir o fps.
 
 Arquivos:
-- `lib/services/camera_service.dart`: inicializa `CameraController` (`ResolutionPreset.medium`, `enableAudio: false`), troca frontal/traseira, expõe o stream de `CameraImage`
+- `lib/services/camera_service.dart`: inicializa `CameraController` (`ResolutionPreset.low`: o `medium` dava só 7 fps no M32, ver [notas técnicas](notas-tecnicas.md); `enableAudio: false`), troca frontal/traseira, expõe o stream de `CameraImage`
 - `lib/services/hand_landmark_service.dart`: cria o `HandDetector` (`HandDetector.create(...)`, `maxDetections: 1`), recebe frames, chama `detectFromCameraImage(image, rotation: ..., maxDim: 640)`, descarta frames enquanto um está sendo processado (`FrameThrottle` do pacote ou uma flag `_ocupado`), emite `List<Offset>` com os 21 pontos em pixels + tamanho da imagem usada
 - `lib/viewmodels/hand_tracking_viewmodel.dart` (`ChangeNotifier`): estado atual (pontos, sem mão, fps)
 - `lib/views/debug/landmarks_debug_view.dart`: `CameraPreview` + `CustomPaint` com pontos e conexões, fps no canto, botão de trocar câmera
 
 Tarefas:
-- [ ] Descobrir o valor certo de `rotation` (`CameraFrameRotation`) a partir de `sensorOrientation` para frontal e traseira, de modo que os pontos fiquem **em pé** (pulso embaixo quando a mão está levantada)
-- [ ] Desenhar os pontos alinhados com o preview nas duas câmeras (a frontal é espelhada no preview)
-- [ ] Mostrar fps de detecção
-- [ ] Anotar em `docs/notas-tecnicas.md`: rotação usada por câmera, se a frontal precisa de espelhamento no desenho, tamanho da imagem que chega ao detector, fps medido no aparelho
+- [x] Descobrir o valor certo de `rotation` (`CameraFrameRotation`) a partir de `sensorOrientation` para frontal e traseira, de modo que os pontos fiquem **em pé** (pulso embaixo quando a mão está levantada)
+- [x] Desenhar os pontos alinhados com o preview nas duas câmeras (a frontal é espelhada no preview)
+- [x] Mostrar fps de detecção
+- [x] Anotar em `docs/notas-tecnicas.md`: rotação usada por câmera, se a frontal precisa de espelhamento no desenho, tamanho da imagem que chega ao detector, fps medido no aparelho
 
 **Pronto quando:** os pontos acompanham a mão nas duas câmeras, alinhados com o preview, com **≥ 10 fps**. Se não chegar a 10 fps, aplicar o plano B antes de seguir.
 
