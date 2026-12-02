@@ -1,10 +1,18 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import 'viewmodels/hand_tracking_viewmodel.dart';
+import 'views/debug/landmarks_debug_view.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Retrato por enquanto; o modo óculos (etapa 8) trata paisagem.
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const PalmaOSApp());
 }
 
-/// Raiz do app. Por enquanto só uma tela inicial vazia (etapa 0).
+/// Raiz do app. Por enquanto, uma tela inicial com atalho para o debug.
 class PalmaOSApp extends StatelessWidget {
   const PalmaOSApp({super.key});
 
@@ -19,18 +27,42 @@ class PalmaOSApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('✋', style: TextStyle(fontSize: 64)),
-              SizedBox(height: 16),
-              Text('PalmaOS', style: TextStyle(fontSize: 32)),
-              SizedBox(height: 8),
-              Text('Em construção'),
-            ],
-          ),
+      home: const _TelaInicial(),
+    );
+  }
+}
+
+class _TelaInicial extends StatelessWidget {
+  const _TelaInicial();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('✋', style: TextStyle(fontSize: 64)),
+            const SizedBox(height: 16),
+            const Text('PalmaOS', style: TextStyle(fontSize: 32)),
+            const SizedBox(height: 8),
+            const Text('Em construção'),
+            const SizedBox(height: 32),
+            FilledButton.icon(
+              icon: const Icon(Icons.back_hand),
+              label: const Text('Debug: pontos da mão'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  // O viewmodel vive só enquanto a tela de debug está aberta,
+                  // assim a câmera é liberada ao voltar.
+                  builder: (_) => ChangeNotifierProvider(
+                    create: (_) => HandTrackingViewModel(),
+                    child: const LandmarksDebugView(),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
