@@ -39,7 +39,7 @@ frame ─► MediaPipe ─► modelo ─► pose + confiança
 | **Mover cursor** | Pose `apontar`. O cursor segue o ponto 8 (ponta do indicador) |
 | **Clicar** | Transição `apontar` → `pinca` → `apontar` em menos de 600 ms |
 | **Rolar / arrastar** | `pinca` mantida por mais de 600 ms, com movimento da mão |
-| **Trocar de página** | `aberta` com o pulso (ponto 0) deslocando-se rápido para a esquerda ou para a direita |
+| **Trocar de página** | `aberta` com o pulso (ponto 0) deslocando-se rápido para o lado. Como no toque, a página acompanha a mão: esquerda = próxima, direita = anterior |
 | **Voltar** | `aberta` parada por 1 s |
 | **Início** | `punho` mantido por 1,5 s |
 

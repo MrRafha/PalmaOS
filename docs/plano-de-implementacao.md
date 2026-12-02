@@ -198,7 +198,7 @@ Valores iniciais (`gesture_config.dart`):
 |---|---|
 | Limiar de confiança | o escolhido no notebook (0,7 se não houver) |
 | Frames para estabilizar a pose | 3 |
-| Clique: pinça máxima | 600 ms |
+| Clique: pinça máxima | 600 ms (800 ms desde 02/12) |
 | Mão aberta parada → voltar | 1000 ms |
 | Punho → início | 1500 ms |
 | Deslize: velocidade mínima do pulso | 1,2 larguras de tela/s |
@@ -208,15 +208,17 @@ Valores iniciais (`gesture_config.dart`):
 | Congelar cursor no início da pinça | 150 ms |
 
 Testes (`test/gesture_state_machine_test.dart` etc.), um por regra:
-- [ ] apontar → pinça curta → apontar gera **um** `clicar`
-- [ ] pinça longa gera `inicioArrasto`, `arrastar`, `fimArrasto`
-- [ ] mão aberta parada 1 s gera `voltar`, e só uma vez
-- [ ] punho 1,5 s gera `inicio`; punho 1 s não gera nada
-- [ ] deslize rápido para a direita gera `proximaPagina`; movimento lento não
-- [ ] frames com confiança abaixo do limiar são ignorados
-- [ ] um frame isolado de outra pose (ruído) não muda o estado
-- [ ] nenhum comando no intervalo de 400 ms após outro
-- [ ] cursor: canto da área ativa vira canto da tela; fora dela, fica preso na borda
+- [x] apontar → pinça curta → apontar gera **um** `clicar`
+- [x] pinça longa gera `inicioArrasto`, `arrastar`, `fimArrasto`
+- [x] mão aberta parada 1 s gera `voltar`, e só uma vez
+- [x] punho 1,5 s gera `inicio`; punho 1 s não gera nada
+- [x] deslize rápido para a esquerda gera `proximaPagina` (convenção do toque); movimento lento não
+- [x] frames com confiança abaixo do limiar são ignorados
+- [x] um frame isolado de outra pose (ruído) não muda o estado
+- [x] nenhum comando no intervalo de 400 ms após outro
+- [x] cursor: canto da área ativa vira canto da tela; fora dela, fica preso na borda
+
+- 02/12: testado no M32. Clique, arrasto, voltar e início funcionam na frontal. Ajustes: clique máximo 600 → 800 ms e tolerância a `outro` ao abrir a pinça; deslize segue a convenção do toque (mão para a esquerda = próxima página). Limitação: o modelo ainda confunde apontar com pinça, e a pinça na câmera traseira é ruim — mais dados de pinça (traseira) no próximo retreino. O `timestamp` ficou no `GestureViewModel` (relógio injetável) em vez de no `HandFrame`.
 
 **Pronto quando:** todos os testes passam e, na tela de debug, o cursor segue o dedo e os comandos aparecem num log na tela.
 

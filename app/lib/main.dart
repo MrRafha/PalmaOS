@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'viewmodels/collection_viewmodel.dart';
+import 'viewmodels/gesture_viewmodel.dart';
 import 'viewmodels/hand_tracking_viewmodel.dart';
 import 'viewmodels/lab_viewmodel.dart';
 import 'views/apps/coleta_view.dart';
@@ -95,8 +96,17 @@ class _TelaInicial extends StatelessWidget {
                 MaterialPageRoute<void>(
                   // O viewmodel vive só enquanto a tela de debug está aberta,
                   // assim a câmera é liberada ao voltar.
-                  builder: (_) => ChangeNotifierProvider(
-                    create: (_) => HandTrackingViewModel(),
+                  builder: (_) => MultiProvider(
+                    providers: [
+                      ChangeNotifierProvider(
+                        create: (_) => HandTrackingViewModel(),
+                      ),
+                      ChangeNotifierProvider(
+                        create: (ctx) => GestureViewModel(
+                          ctx.read<HandTrackingViewModel>(),
+                        ),
+                      ),
+                    ],
                     child: const LandmarksDebugView(),
                   ),
                 ),
