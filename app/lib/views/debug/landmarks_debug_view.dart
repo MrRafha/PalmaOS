@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../viewmodels/gesture_viewmodel.dart';
 import '../../viewmodels/hand_tracking_viewmodel.dart';
 import '../widgets/hand_preview.dart';
 import '../widgets/pose_widgets.dart';
@@ -26,6 +27,7 @@ class _LandmarksDebugViewState extends State<LandmarksDebugView> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<HandTrackingViewModel>();
+    final gestos = context.watch<GestureViewModel>();
     final controller = vm.cameraController;
 
     return Scaffold(
@@ -51,6 +53,17 @@ class _LandmarksDebugViewState extends State<LandmarksDebugView> {
               left: 8,
               child: _PainelInfo(vm: vm),
             ),
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 8,
+              right: 8,
+              child: _LogComandos(gestos: gestos),
+            ),
+            if (gestos.cursor case final cursor?)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(painter: _CursorPainter(cursor)),
+                ),
+              ),
             if (vm.frame?.pose case final pose?)
               Positioned(
                 left: 16,
@@ -154,4 +167,63 @@ class _Mensagem extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Últimos comandos da máquina de estados, mais recente em cima.
+class _LogComandos extends StatelessWidget {
+  const _LogComandos({required this.gestos});
+
+  final GestureViewModel gestos;
+
+  @override
+  Widget build(BuildContext context) {
+    final linhas = [
+      'Estado: ${gestos.estado.name}',
+      'Pose estável: ${gestos.poseEstavel?.rotulo ?? '—'}',
+      for (final (t, c) in gestos.log)
+        '${(t.inMilliseconds / 1000).toStringAsFixed(1)}s  ${c.nome}',
+    ];
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Text(
+          linhas.join('\n'),
+          style: const TextStyle(
+            color: Colors.white,
+            fontFamily: 'monospace',
+            fontSize: 13,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cursor do motor de gestos, em coordenadas normalizadas da tela.
+class _CursorPainter extends CustomPainter {
+  _CursorPainter(this.cursor);
+
+  final Offset cursor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centro = Offset(cursor.dx * size.width, cursor.dy * size.height);
+    canvas
+      ..drawCircle(centro, 18, Paint()..color = Colors.white70)
+      ..drawCircle(
+        centro,
+        18,
+        Paint()
+          ..color = Colors.deepPurple
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_CursorPainter old) => old.cursor != cursor;
 }
