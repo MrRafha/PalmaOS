@@ -2,7 +2,7 @@
 
 | Risco | Impacto | Plano |
 |---|---|---|
-| Pacote de landmarks lento ou instável no Flutter | Alto | Testar os dois candidatos na semana 2. Se nenhum servir, usar código nativo Kotlin com MediaPipe via platform channel |
+| `hand_detection` lento no aparelho (< 10 fps) | Alto | `useCompiledModel: true`; se não bastar, `hand_landmarker` no ao vivo (ver plano de implementação) |
 | Óculos sem recorte para a câmera traseira | Alto para o modo óculos | Verificar o óculos logo no início. Se não tiver, abrir a tampa ou usar um modelo com recorte |
 | Confusão entre `pinca` e `apontar` | Médio | Coletar bastante pinça "quase fechada", congelar o cursor no início da pinça, ajustar o limiar |
 | Comandos falsos durante transições | Médio | Classe `outro`, suavização por 3 frames, intervalo após cada comando |

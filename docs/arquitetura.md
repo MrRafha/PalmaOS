@@ -12,12 +12,12 @@
 
 ## Pacotes candidatos
 
-A validar na primeira semana do app, num protótipo mínimo:
+A comparação completa e o plano B estão em [plano de implementação](plano-de-implementacao.md#decisão-pacote-de-pontos-da-mão).
 
 | Necessidade | Pacote | Observação |
 |---|---|---|
 | Câmera e stream de frames | `camera` | |
-| Pontos da mão | `hand_landmarker` ou `hand_detection` | O primeiro usa o MediaPipe nativo via JNI e roda só no Android. O segundo roda os modelos do MediaPipe via TFLite. Escolher pelo desempenho medido no aparelho |
+| Pontos da mão | **`hand_detection`** | Funciona com stream da câmera e com foto da galeria, coordenadas em pixels. Plano B para o ao vivo: `hand_landmarker` (MediaPipe nativo, só stream) |
 | Classificador próprio | `flutter_litert` | Usado no capítulo da disciplina |
 | Galeria | `photo_manager` (app Galeria) e `image_picker` (Laboratório) | |
 | Estado | `provider` | |
