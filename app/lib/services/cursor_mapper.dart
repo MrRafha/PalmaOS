@@ -1,34 +1,85 @@
-import 'dart:ui' show Offset;
+import 'dart:math' as math;
+import 'dart:ui' show Offset, Size;
 
 import '../config/gesture_config.dart';
 
-/// Converte a ponta do indicador (normalizada na imagem da câmera, 0–1) na
-/// posição do cursor (normalizada na tela, 0–1).
+/// Posição da ponta do indicador na tela quando a imagem da câmera cobre a
+/// tela inteira (mesmo corte do preview em tela cheia, `BoxFit.cover`).
 ///
-/// - Só a área central ([areaAtiva] da imagem) é mapeada para a tela
-///   inteira; fora dela o cursor fica preso na borda.
-/// - Média móvel exponencial ([alfa] = peso do frame novo) contra tremidas.
-/// - [congelar] segura o cursor parado por um tempo (início da pinça).
-class CursorMapper {
-  CursorMapper({
-    this.areaAtiva = GestureConfig.areaAtivaCursor,
-    this.alfa = GestureConfig.emaCursor,
+/// [imagemNorm] é o ponto normalizado (0–1) na imagem de tamanho [imagem];
+/// devolve pixels de [tela], presos às bordas (o que foi cortado fica na
+/// borda).
+Offset coverParaTela(Offset imagemNorm, Size imagem, Size tela) {
+  if (imagem.isEmpty || tela.isEmpty) return Offset.zero;
+  final escala = math.max(
+    tela.width / imagem.width,
+    tela.height / imagem.height,
+  );
+  final largura = imagem.width * escala;
+  final altura = imagem.height * escala;
+  final x = imagemNorm.dx * largura - (largura - tela.width) / 2;
+  final y = imagemNorm.dy * altura - (altura - tela.height) / 2;
+  return Offset(x.clamp(0.0, tela.width), y.clamp(0.0, tela.height));
+}
+
+/// Filtro One Euro (Casiez et al., 2012) para um valor: passa-baixas cujo
+/// corte sobe com a velocidade. Parado, tira o tremor; em movimento, quase
+/// não atrasa.
+class FiltroUmEuro {
+  FiltroUmEuro({
+    this.corteMinimo = GestureConfig.cursorCorteMinimo,
+    this.beta = GestureConfig.cursorBeta,
+    this.corteDerivada = GestureConfig.cursorCorteDerivada,
   });
 
-  final double areaAtiva;
-  final double alfa;
+  final double corteMinimo;
+  final double beta;
+  final double corteDerivada;
+
+  double? _x;
+  double _dx = 0;
+  Duration? _t;
+
+  static double _alfa(double corte, double dt) {
+    final tau = 1 / (2 * math.pi * corte);
+    return 1 / (1 + tau / dt);
+  }
+
+  double filtrar(double x, Duration t) {
+    final anterior = _x;
+    final tAnterior = _t;
+    _t = t;
+    if (anterior == null || tAnterior == null || t <= tAnterior) {
+      _x = x;
+      return x;
+    }
+    final dt = (t - tAnterior).inMicroseconds / 1e6;
+    final derivada = (x - anterior) / dt;
+    _dx += _alfa(corteDerivada, dt) * (derivada - _dx);
+    final corte = corteMinimo + beta * _dx.abs();
+    final filtrado = anterior + _alfa(corte, dt) * (x - anterior);
+    _x = filtrado;
+    return filtrado;
+  }
+
+  void reiniciar() {
+    _x = null;
+    _dx = 0;
+    _t = null;
+  }
+}
+
+/// Suaviza a ponta do indicador (normalizada na imagem, 0–1) e congela o
+/// cursor no início da pinça. O mapeamento para a tela é feito por
+/// [coverParaTela], no shell, que conhece o tamanho da tela.
+class CursorMapper {
+  final FiltroUmEuro _x = FiltroUmEuro();
+  final FiltroUmEuro _y = FiltroUmEuro();
 
   Offset? _cursor;
   Duration? _congeladoAte;
 
   Offset? get cursor => _cursor;
-
-  /// Mapeamento sem suavização: área ativa → tela, preso às bordas.
-  Offset mapear(Offset imagem) {
-    final margem = (1 - areaAtiva) / 2;
-    double ajusta(double v) => ((v - margem) / areaAtiva).clamp(0.0, 1.0);
-    return Offset(ajusta(imagem.dx), ajusta(imagem.dy));
-  }
 
   Offset atualizar(Offset indicadorImagem, Duration agora) {
     final congeladoAte = _congeladoAte;
@@ -37,8 +88,10 @@ class CursorMapper {
       return atual;
     }
     _congeladoAte = null;
-    final alvo = mapear(indicadorImagem);
-    final novo = atual == null ? alvo : atual + (alvo - atual) * alfa;
+    final novo = Offset(
+      _x.filtrar(indicadorImagem.dx, agora),
+      _y.filtrar(indicadorImagem.dy, agora),
+    );
     _cursor = novo;
     return novo;
   }
@@ -54,5 +107,7 @@ class CursorMapper {
   void reiniciar() {
     _cursor = null;
     _congeladoAte = null;
+    _x.reiniciar();
+    _y.reiniciar();
   }
 }

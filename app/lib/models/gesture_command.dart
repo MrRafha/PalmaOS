@@ -67,3 +67,10 @@ final class Inicio extends GestureCommand {
   @override
   String get nome => 'inicio';
 }
+
+/// Punho mantido por mais tempo: sai do modo óculos.
+final class SairOculos extends GestureCommand {
+  const SairOculos();
+  @override
+  String get nome => 'sairOculos';
+}

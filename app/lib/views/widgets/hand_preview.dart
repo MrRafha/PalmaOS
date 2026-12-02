@@ -1,10 +1,63 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:flutter_litert/flutter_litert.dart' show CoverFitTransform;
 import 'package:hand_detection/hand_detection.dart'
     show handLandmarkConnections;
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/hand_frame.dart';
+
+/// `true` quando a captura está travada em paisagem (modo óculos).
+bool previewEmPaisagem(CameraController controller) {
+  final o =
+      controller.value.lockedCaptureOrientation ??
+      controller.value.deviceOrientation;
+  return o == DeviceOrientation.landscapeLeft ||
+      o == DeviceOrientation.landscapeRight;
+}
+
+/// Câmera em tela cheia (corte `BoxFit.cover`) com os pontos da mão. É o
+/// mesmo corte usado para pôr o cursor na tela (`coverParaTela`), então o
+/// cursor fica sobre o dedo.
+class CameraFundo extends StatelessWidget {
+  const CameraFundo({
+    super.key,
+    required this.controller,
+    required this.frame,
+    required this.espelhar,
+  });
+
+  final CameraController controller;
+  final HandFrame? frame;
+  final bool espelhar;
+
+  @override
+  Widget build(BuildContext context) {
+    final tamanho = controller.value.previewSize;
+    if (tamanho == null) return const SizedBox.expand();
+    return SizedBox.expand(
+      child: ClipRect(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          // previewSize vem em paisagem; em retrato, inverte.
+          child: SizedBox(
+            width: previewEmPaisagem(controller)
+                ? tamanho.width
+                : tamanho.height,
+            height: previewEmPaisagem(controller)
+                ? tamanho.height
+                : tamanho.width,
+            child: HandPreview(
+              controller: controller,
+              frame: frame,
+              espelhar: espelhar,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// Preview da câmera em retrato com o esqueleto da mão desenhado por cima.
 class HandPreview extends StatelessWidget {
@@ -25,7 +78,9 @@ class HandPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     // aspectRatio do controller é largura/altura do sensor (paisagem);
     // em retrato o preview fica com o inverso.
-    final aspecto = 1 / controller.value.aspectRatio;
+    final aspecto = previewEmPaisagem(controller)
+        ? controller.value.aspectRatio
+        : 1 / controller.value.aspectRatio;
     return AspectRatio(
       aspectRatio: aspecto,
       child: Stack(

@@ -34,27 +34,50 @@ abstract final class GestureConfig {
   /// Punho mantido por este tempo → início.
   static const Duration punhoInicio = Duration(milliseconds: 1500);
 
+  /// Punho mantido por este tempo → sai do modo óculos (saída de
+  /// emergência; o botão de volume faz o mesmo).
+  static const Duration punhoSairOculos = Duration(milliseconds: 3000);
+
   /// Velocidade mínima do pulso para o deslize (larguras de imagem por
   /// segundo).
-  static const double deslizeVelocidadeMinima = 1.2;
+  ///
+  /// 02/12: 1,2 → 0,8, junto com distância 0,15 → 0,12 e janela 300 →
+  /// 450 ms: a 13 fps a janela de 300 ms tinha 3–4 frames e o deslize quase
+  /// não saía.
+  static const double deslizeVelocidadeMinima = 0.8;
 
   /// Deslocamento mínimo do pulso no deslize, para tremidas rápidas não
   /// contarem.
-  static const double deslizeDistanciaMinima = 0.15;
+  static const double deslizeDistanciaMinima = 0.12;
 
   /// Janela usada para medir a velocidade do deslize.
-  static const Duration deslizeJanela = Duration(milliseconds: 300);
+  static const Duration deslizeJanela = Duration(milliseconds: 450);
+
+  /// Com a mão em movimento o modelo vê poses de transição (`outro`) ou o
+  /// detector perde a mão por um instante. Durante este tempo isso não
+  /// interrompe a mão aberta (deslize).
+  static const Duration toleranciaTransicao = Duration(milliseconds: 400);
 
   /// Depois de um comando, novos comandos são ignorados por este tempo.
   static const Duration intervaloEntreComandos = Duration(milliseconds: 400);
 
   // ---------- cursor ----------
 
-  /// Fração central da imagem mapeada para a tela inteira.
-  static const double areaAtivaCursor = 0.6;
+  // 02/12: a área ativa de 60% e a EMA (α 0,35) saíram. Com a câmera
+  // traseira (óculos) o cursor fica exatamente sobre o dedo: a imagem é
+  // mapeada na tela com o mesmo corte do preview em tela cheia, e a
+  // suavização é o filtro One Euro (suaviza parado, segue rápido em
+  // movimento).
 
-  /// Peso do frame novo na média móvel exponencial do cursor.
-  static const double emaCursor = 0.35;
+  /// One Euro: corte mínimo (Hz). Menor = cursor mais firme quando parado.
+  static const double cursorCorteMinimo = 1.0;
+
+  /// One Euro: quanto a velocidade aumenta o corte. Maior = menos atraso em
+  /// movimento. Velocidade em larguras de imagem por segundo.
+  static const double cursorBeta = 6.0;
+
+  /// One Euro: corte do filtro da derivada (Hz).
+  static const double cursorCorteDerivada = 1.0;
 
   /// O cursor fica congelado por este tempo quando a pinça começa, para o
   /// clique não sair no lugar errado.

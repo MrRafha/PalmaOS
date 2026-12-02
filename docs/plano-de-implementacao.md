@@ -239,15 +239,18 @@ Arquivos:
 - Laboratório e Coleta (etapas 3 e 5) viram apps da home
 
 Comportamento:
-- [ ] `clicar` aciona o `HoverTarget` sob o cursor
-- [ ] `voltar` fecha o app atual; na home, não faz nada
-- [ ] `inicio` volta para a home de qualquer lugar
-- [ ] `proximaPagina`/`paginaAnterior` trocam a página da home ou a foto na galeria
-- [ ] `arrastar` rola listas
-- [ ] Toque na tela continua funcionando (essencial para depurar)
-- [ ] Feedback visual de cada comando (animação curta) para o vídeo ficar claro
+- [x] `clicar` aciona o `HoverTarget` sob o cursor
+- [x] `voltar` fecha o app atual; na home, não faz nada
+- [x] `inicio` volta para a home de qualquer lugar
+- [x] `proximaPagina`/`paginaAnterior` trocam a página da home ou a foto na galeria
+- [x] `arrastar` rola listas
+- [x] Toque na tela continua funcionando (essencial para depurar)
+- [x] Feedback visual de cada comando (animação curta) para o vídeo ficar claro
 
 **Atenção à câmera:** o app Câmera e o motor de gestos usam a mesma câmera. O `CameraService` é único e compartilhado; o app Câmera tira foto com `takePicture()` sem parar o stream (testar no aparelho; se conflitar, pausar o stream durante a foto).
+
+- 02/12 (decisão): o foco passa a ser a **câmera traseira** (modo óculos). A traseira é a câmera padrão do app; a frontal fica só para depurar. Próximos passos: nova coleta de gestos na traseira e retreino, depois o modo óculos e, se der tempo, um ambiente 3D interativo; otimização no fim. Testado: abrir Galeria e Câmera, tirar foto e voltar funcionam por gestos; permissão da galeria (faltava `READ_MEDIA_VIDEO`) e deslize da home corrigidos, a confirmar.
+- 02/12: cursor sobre o dedo. Saíram a área ativa de 60% e a EMA; agora a imagem é mapeada com o mesmo corte (cover) da câmera em tela cheia, que vira fundo da home (passthrough), e a suavização é o filtro One Euro. Coleta e Pontos da mão ignoram os comandos de gesto (sai pelo botão voltar do Android), para a mão aberta não fechar o app durante a coleta.
 
 **Pronto quando:** dá para, sem tocar na tela, abrir a Galeria, passar fotos, voltar, abrir a Câmera, tirar uma foto e voltar ao início.
 
@@ -258,13 +261,15 @@ Comportamento:
 **Objetivo:** o mesmo shell dentro do VR Box. Detalhes em [`modo-oculos.md`](modo-oculos.md).
 
 - [ ] **Primeiro de tudo:** confirmar que a câmera traseira enxerga com o celular dentro do VR Box (tampa removível ou recorte). Tirar foto de teste
-- [ ] `lib/views/shell/stereo_view.dart`: tela em paisagem dividida ao meio, com o shell desenhado nas duas metades (duas instâncias do mesmo widget, lendo os mesmos viewmodels) e cursor nas duas
-- [ ] Ajuste de distância entre as metades (IPD) e margem nas configurações
-- [ ] Trocar para a câmera traseira ao entrar no modo óculos
+- [x] `lib/views/shell/stereo_view.dart`: tela em paisagem dividida ao meio, com o shell desenhado nas duas metades (duas instâncias do mesmo widget, lendo os mesmos viewmodels) e cursor nas duas
+- [x] Ajuste de distância entre as metades (IPD) e margem nas configurações
+- [x] Trocar para a câmera traseira ao entrar no modo óculos
 - [ ] **Coletar dados com a câmera traseira** dentro do óculos (modo de coleta), juntar ao CSV e retreinar. Registrar em `docs/resultados.md` a acurácia por câmera
-- [ ] Saída de emergência: punho segurado 3 s **ou** botão de volume sai do modo óculos
-- [ ] Tela sempre ligada (`wakelock`) e brilho alto no modo óculos
+- [x] Saída de emergência: punho segurado 3 s **ou** botão de volume sai do modo óculos
+- [x] Tela sempre ligada (`wakelock`) e brilho alto no modo óculos
 - [ ] Testar conforto: tamanho do texto, posição do cursor, tempo de uso sem enjoo
+
+- 02/12: implementado sem testar no aparelho: app **Modo óculos** na home (entrar/sair, margem e IPD), paisagem `landscapeLeft` em tela cheia, câmera traseira travada em paisagem, shell desenhado nos dois olhos (`Olho` + `_EscopoDoApp` em `shell_view.dart`: viewmodels dos apps num escopo único, só o olho esquerdo registra alvos e gestos, o direito espelha o estado), saída por punho 3 s / botão de volume / botão voltar, tela ligada e brilho máximo pelo canal nativo `palmaos/oculos` (`MainActivity.kt`, sem pacote extra). O arquivo ficou `shell_view.dart` em vez de `stereo_view.dart`. Testado fora do VR Box: funciona.
 
 **Pronto quando:** dentro do VR Box dá para fazer o mesmo roteiro da etapa 7.
 
