@@ -1,5 +1,70 @@
 # Resultados
 
+## Treino 2 — 02/12/2026 (duas pessoas, foco na câmera traseira)
+
+### Dataset
+
+Coleta nova com a **câmera traseira** (foco do modo óculos) e uma segunda pessoa (`p02`). Total de 2134 amostras.
+
+| | aberta | punho | apontar | pinça | outro | total |
+|---|---|---|---|---|---|---|
+| eu — frontal | 132 | 111 | 75 | 107 | 41 | 466 |
+| eu — traseira | 177 | 224 | 420 | 393 | 80 | 1294 |
+| p02 — traseira | 65 | 76 | 78 | 116 | 39 | 374 |
+| **total** | 374 | 411 | 573 | 616 | 160 | **2134** |
+
+### Avaliação com pessoa nunca vista
+
+Com duas pessoas, o notebook **treina com `eu` (treino 1408, validação 352) e testa com `p02` (374)**. É a primeira medida honesta: a mão do teste nunca foi vista no treino. Como a p02 só gravou na traseira, **o teste inteiro é da câmera traseira**.
+
+| Modelo | Acurácia | F1 macro |
+|---|---|---|
+| Regressão Logística | 0,679 | 0,589 |
+| Random Forest | 0,730 | 0,638 |
+| **MLP** | **0,690** | — |
+
+![Matriz de confusão do treino 2](img/treino2-matriz-confusao.png)
+
+| real ↓ / previsto → | aberta | punho | apontar | pinça | outro |
+|---|---|---|---|---|---|
+| aberta | **0,75** | 0,25 | 0 | 0 | 0 |
+| punho | 0 | **0,95** | 0 | 0,05 | 0 |
+| apontar | 0 | 0 | **0,81** | 0,05 | 0,14 |
+| pinça | 0,02 | 0,23 | 0,01 | **0,61** | 0,13 |
+| outro | 0,59 | 0,33 | 0 | 0 | **0,08** |
+
+**Leitura:**
+
+- A queda de **0,942 (treino 1, mesma mão no teste) para 0,690 (mão nova)** mostra o quanto o treino 1 estava otimista: o modelo aprendeu a mão de uma pessoa.
+- **Outro** quase nunca é acertado (8%): o "outro" da p02 foi lido como aberta (59%) ou punho (33%). É uma classe sem definição única: cada pessoa faz poses "aleatórias" diferentes, e muitas delas parecem mão aberta ou fechada.
+- **Pinça → punho (23%)**: na mão da p02, vista pelas costas, a pinça se parece com a mão fechada.
+- **Aberta → punho (25%)** e **apontar → outro (14%)** completam os erros. Punho é a classe mais estável (95%).
+
+### Limiar de confiança
+
+| Limiar | Cobertura | Acurácia nos aceitos |
+|---|---|---|
+| 0,0 | 100% | 0,690 |
+| 0,5 | 98,1% | 0,695 |
+| 0,6 | 96,0% | 0,705 |
+| **0,7** | **90,4%** | **0,740** |
+| 0,8 | 80,7% | 0,791 |
+| 0,9 | 69,5% | 0,819 |
+
+Mantido **0,7** por enquanto. Subir para 0,8 ganha 5 pontos de acurácia mas ignora 1 em cada 5 frames, o que deixaria os gestos lentos. Rever nos testes de uso.
+
+### Modelo do app
+
+Depois da avaliação, o notebook **retreina com as duas pessoas** (mesma arquitetura, número de épocas escolhido pelo early stopping) e é esse modelo que vai para o app. Ele já viu a mão da p02, então no uso real deve errar menos que 0,690 com ela, mas isso **não é uma medida de generalização**: só uma terceira pessoa mede isso.
+
+### Próximos passos para o dataset
+
+1. **Mais pessoas** (pelo menos 3–4): é o que mais pesa agora.
+2. **Definir "outro" com um roteiro fixo** para todos gravarem igual (mão meio fechada, abrindo e fechando a pinça, dedos em posições intermediárias), evitando poses que são basicamente aberta ou punho.
+3. **Pinça vista pelas costas** com a mão um pouco girada, para o polegar e o indicador aparecerem separados dos outros dedos.
+
+---
+
 ## Treino 1 — 02/12/2026 (uma pessoa)
 
 ### Dataset
