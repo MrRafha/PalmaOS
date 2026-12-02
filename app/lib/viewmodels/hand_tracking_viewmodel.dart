@@ -131,6 +131,14 @@ class HandTrackingViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Simula a chegada de um frame já processado, sem câmera. Só para testes.
+  @visibleForTesting
+  void simularFrame(HandFrame frame) {
+    _estado = EstadoRastreamento.rodando;
+    _frame = frame;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _liberado = true;

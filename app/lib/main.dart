@@ -2,7 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'viewmodels/collection_viewmodel.dart';
 import 'viewmodels/hand_tracking_viewmodel.dart';
+import 'views/apps/coleta_view.dart';
 import 'views/debug/landmarks_debug_view.dart';
 
 void main() {
@@ -12,7 +14,8 @@ void main() {
   runApp(const PalmaOSApp());
 }
 
-/// Raiz do app. Por enquanto, uma tela inicial com atalho para o debug.
+/// Raiz do app. Por enquanto, uma tela inicial com atalhos para a coleta de
+/// dados e o debug.
 class PalmaOSApp extends StatelessWidget {
   const PalmaOSApp({super.key});
 
@@ -49,6 +52,28 @@ class _TelaInicial extends StatelessWidget {
             const Text('Em construção'),
             const SizedBox(height: 32),
             FilledButton.icon(
+              icon: const Icon(Icons.dataset),
+              label: const Text('Coleta de dados'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MultiProvider(
+                    providers: [
+                      ChangeNotifierProvider(
+                        create: (_) => HandTrackingViewModel(),
+                      ),
+                      ChangeNotifierProvider(
+                        create: (ctx) => CollectionViewModel(
+                          ctx.read<HandTrackingViewModel>(),
+                        ),
+                      ),
+                    ],
+                    child: const ColetaView(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
               icon: const Icon(Icons.back_hand),
               label: const Text('Debug: pontos da mão'),
               onPressed: () => Navigator.of(context).push(

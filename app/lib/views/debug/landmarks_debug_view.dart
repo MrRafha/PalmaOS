@@ -1,12 +1,8 @@
-import 'package:camera/camera.dart';
-import 'package:flutter_litert/flutter_litert.dart' show CoverFitTransform;
-import 'package:hand_detection/hand_detection.dart'
-    show handLandmarkConnections;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/hand_frame.dart';
 import '../../viewmodels/hand_tracking_viewmodel.dart';
+import '../widgets/hand_preview.dart';
 
 /// Tela de debug da etapa 1: preview da câmera com os 21 pontos da mão por
 /// cima, fps de detecção e botão de trocar câmera.
@@ -42,7 +38,13 @@ class _LandmarksDebugViewState extends State<LandmarksDebugView> {
           const Center(child: CircularProgressIndicator()),
         _ => Stack(
           children: [
-            Center(child: _PreviewComPontos(vm: vm, controller: controller)),
+            Center(
+              child: HandPreview(
+                controller: controller,
+                frame: vm.frame,
+                espelhar: vm.isFrontal,
+              ),
+            ),
             Positioned(
               top: MediaQuery.paddingOf(context).top + 8,
               left: 8,
@@ -72,80 +74,6 @@ class _LandmarksDebugViewState extends State<LandmarksDebugView> {
       ),
     );
   }
-}
-
-class _PreviewComPontos extends StatelessWidget {
-  const _PreviewComPontos({required this.vm, required this.controller});
-
-  final HandTrackingViewModel vm;
-  final CameraController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    // aspectRatio do controller é largura/altura do sensor (paisagem);
-    // em retrato o preview fica com o inverso.
-    final aspecto = 1 / controller.value.aspectRatio;
-    return AspectRatio(
-      aspectRatio: aspecto,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CameraPreview(controller),
-          CustomPaint(
-            painter: _PontosPainter(frame: vm.frame, espelhar: vm.isFrontal),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PontosPainter extends CustomPainter {
-  _PontosPainter({required this.frame, required this.espelhar});
-
-  final HandFrame? frame;
-
-  /// O preview da câmera frontal vem espelhado; os pontos não.
-  final bool espelhar;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final pontos = frame?.pontos;
-    if (pontos == null || pontos.length != 21) return;
-
-    final t = CoverFitTransform.cover(
-      sourceWidth: frame!.tamanhoImagem.width,
-      sourceHeight: frame!.tamanhoImagem.height,
-      viewWidth: size.width,
-      viewHeight: size.height,
-      mirror: espelhar,
-    );
-    final tela = [for (final p in pontos) t.mapOffset(p)];
-
-    final linha = Paint()
-      ..color = Colors.tealAccent
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    for (final c in handLandmarkConnections) {
-      canvas.drawLine(tela[c[0].index], tela[c[1].index], linha);
-    }
-
-    final ponto = Paint()..color = Colors.white;
-    final pulso = Paint()..color = Colors.redAccent;
-    final indicador = Paint()..color = Colors.amber;
-    for (var i = 0; i < tela.length; i++) {
-      final cor = switch (i) {
-        0 => pulso,
-        8 => indicador,
-        _ => ponto,
-      };
-      canvas.drawCircle(tela[i], i == 0 || i == 8 ? 7 : 4.5, cor);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PontosPainter old) =>
-      old.frame != frame || old.espelhar != espelhar;
 }
 
 class _PainelInfo extends StatelessWidget {
