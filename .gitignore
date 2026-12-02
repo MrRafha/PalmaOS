@@ -1,0 +1,27 @@
+# Dataset (fotos de rosto = dados pessoais)
+dataset.zip
+dataset/*/
+*.jpg
+*.jpeg
+*.png
+!app/assets/icons/**
+
+# Artefatos do notebook
+saved_model/
+trained_model.zip
+hand_landmarker.task
+features_extraidas.csv
+.ipynb_checkpoints/
+__pycache__/
+
+# Flutter / Dart
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/android/.gradle/
+app/android/local.properties
+app/ios/Pods/
+*.iml
+.idea/
+.vscode/
