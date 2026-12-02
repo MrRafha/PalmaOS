@@ -49,16 +49,16 @@ Pesquisa feita em 01/12/2026 nos dois candidatos:
 
 **Objetivo:** projeto Flutter rodando no celular com as dependências instaladas.
 
-- [ ] Flutter ≥ 3.47.5 (`flutter --version`), JDK 17, Android Studio ou só o SDK com `adb`
-- [ ] Celular Android em modo desenvolvedor, depuração USB ativa
-- [ ] Criar o projeto dentro de `app/`:
+- [x] Flutter ≥ 3.47.5 (`flutter --version`), JDK 17, Android Studio ou só o SDK com `adb`
+- [x] Celular Android em modo desenvolvedor, depuração USB ativa
+- [x] Criar o projeto dentro de `app/`:
   ```bash
   cd app
   flutter create --org io.github.mrrafha --project-name palmaos --platforms android .
   ```
-- [ ] Em `android/app/build.gradle(.kts)`: `minSdk = 24`
-- [ ] Em `AndroidManifest.xml`: permissão `android.permission.CAMERA`, e `READ_MEDIA_IMAGES` (e `READ_EXTERNAL_STORAGE` com `maxSdkVersion="32"`) para a galeria
-- [ ] Dependências no `pubspec.yaml`:
+- [x] Em `android/app/build.gradle(.kts)`: `minSdk = 24`
+- [x] Em `AndroidManifest.xml`: permissão `android.permission.CAMERA`, e `READ_MEDIA_IMAGES` (e `READ_EXTERNAL_STORAGE` com `maxSdkVersion="32"`) para a galeria
+- [x] Dependências no `pubspec.yaml`:
   ```yaml
   dependencies:
     camera: ^0.12.1
@@ -72,8 +72,8 @@ Pesquisa feita em 01/12/2026 nos dois candidatos:
     permission_handler: ^11.3.0
   ```
   As versões acima são pontos de partida: rodar `flutter pub outdated` e aceitar as versões compatíveis.
-- [ ] Estrutura de pastas vazia de `lib/` conforme [arquitetura](arquitetura.md)
-- [ ] `analysis_options.yaml` com `flutter_lints`
+- [x] Estrutura de pastas vazia de `lib/` conforme [arquitetura](arquitetura.md)
+- [x] `analysis_options.yaml` com `flutter_lints`
 
 **Pronto quando:** `flutter run` abre um app vazio no celular.
 
