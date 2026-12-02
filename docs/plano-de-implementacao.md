@@ -170,9 +170,10 @@ Arquivos:
 - `pubspec.yaml`: declarar `assets/model/`
 
 Tarefas:
-- [ ] Teste unitário: com o modelo do demo, as `features` do `test_vectors.json` geram as `probabilidades` esperadas (tolerância `1e-3`). Se o `flutter_litert` não rodar em `flutter test`, fazer como teste de integração no aparelho
-- [ ] Mostrar pose + confiança ao vivo na tela de debug da etapa 1
-- [ ] Laboratório funcionando com câmera e galeria
+- [x] Teste unitário: com o modelo do demo, as `features` do `test_vectors.json` geram as `probabilidades` esperadas (tolerância `1e-3`). Se o `flutter_litert` não rodar em `flutter test`, fazer como teste de integração no aparelho
+  - 02/12: o LiteRT roda no `flutter test` do Windows. Como o modelo demo foi substituído, o teste confere o modelo atual contra o `dataset/features.csv` (> 90% de acerto); o teste exato com `model_vectors.json` passa a valer no próximo retreino (o notebook agora exporta vetores também no modo `csv`)
+- [x] Mostrar pose + confiança ao vivo na tela de debug da etapa 1
+- [x] Laboratório funcionando com câmera e galeria
 
 **Pronto quando:** a pose ao vivo aparece na tela de debug e o Laboratório classifica fotos da câmera e da galeria.
 

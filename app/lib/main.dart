@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import 'viewmodels/collection_viewmodel.dart';
 import 'viewmodels/hand_tracking_viewmodel.dart';
+import 'viewmodels/lab_viewmodel.dart';
 import 'views/apps/coleta_view.dart';
+import 'views/apps/laboratorio_view.dart';
 import 'views/debug/landmarks_debug_view.dart';
 
 void main() {
@@ -68,6 +70,19 @@ class _TelaInicial extends StatelessWidget {
                       ),
                     ],
                     child: const ColetaView(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              icon: const Icon(Icons.science),
+              label: const Text('Laboratório'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ChangeNotifierProvider(
+                    create: (_) => LabViewModel(),
+                    child: const LaboratorioView(),
                   ),
                 ),
               ),

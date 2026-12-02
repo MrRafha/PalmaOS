@@ -1,4 +1,6 @@
-import 'dart:ui' show Offset;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+import 'dart:ui' show Offset, Size;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart' show DeviceOrientation;
@@ -13,6 +15,13 @@ import '../models/hand_frame.dart';
 /// Frames que chegam enquanto outro está sendo processado são descartados,
 /// para a detecção não acumular atraso.
 class HandLandmarkService {
+  /// [rastrear]: segue a mão entre frames (vídeo). Desligar para fotos
+  /// independentes (Laboratório), senão a região de uma foto é reaproveitada
+  /// na seguinte.
+  HandLandmarkService({this.rastrear = true});
+
+  final bool rastrear;
+
   /// Lado maior da imagem entregue ao detector.
   static const int maxDim = 640;
 
@@ -34,9 +43,9 @@ class HandLandmarkService {
     _usaGpu = usarGpu;
     _detector = await HandDetector.create(
       maxDetections: 1,
-      // Segue a mão entre frames e só roda o detector de palma para achar
-      // uma mão nova: mais rápido e com menos "piscadas" no vídeo.
-      enableTracking: true,
+      // Com rastreamento, segue a mão entre frames e só roda o detector de
+      // palma para achar uma mão nova: mais rápido e com menos "piscadas".
+      enableTracking: rastrear,
       useCompiledModel: usarGpu,
     );
   }
@@ -85,6 +94,36 @@ class HandLandmarkService {
         score: mao.score,
       );
     });
+  }
+
+  /// Detecta a mão numa foto (JPEG/PNG). Os pontos vêm em pixels da imagem
+  /// original; [HandFrame.tamanhoImagem] é o tamanho dela.
+  Future<HandFrame> detectarFoto(Uint8List bytes) async {
+    await inicializar(usarGpu: _usaGpu);
+    final tamanho = await _tamanhoDaImagem(bytes);
+    final maos = await _detector!.detect(bytes);
+    if (maos.isEmpty || !maos.first.hasLandmarks) {
+      return HandFrame(pontos: null, tamanhoImagem: tamanho);
+    }
+    final mao = maos.first;
+    return HandFrame(
+      pontos: [for (final p in mao.landmarks) Offset(p.x, p.y)],
+      tamanhoImagem: tamanho,
+      score: mao.score,
+    );
+  }
+
+  static Future<Size> _tamanhoDaImagem(Uint8List bytes) async {
+    final codec = await ui.instantiateImageCodec(bytes);
+    try {
+      final quadro = await codec.getNextFrame();
+      final img = quadro.image;
+      final tamanho = Size(img.width.toDouble(), img.height.toDouble());
+      img.dispose();
+      return tamanho;
+    } finally {
+      codec.dispose();
+    }
   }
 
   /// Chamar ao trocar de câmera, para não reaproveitar a região da mão

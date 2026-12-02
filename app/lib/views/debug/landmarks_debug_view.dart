@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../viewmodels/hand_tracking_viewmodel.dart';
 import '../widgets/hand_preview.dart';
+import '../widgets/pose_widgets.dart';
 
 /// Tela de debug da etapa 1: preview da câmera com os 21 pontos da mão por
 /// cima, fps de detecção e botão de trocar câmera.
@@ -50,6 +51,12 @@ class _LandmarksDebugViewState extends State<LandmarksDebugView> {
               left: 8,
               child: _PainelInfo(vm: vm),
             ),
+            if (vm.frame?.pose case final pose?)
+              Positioned(
+                left: 16,
+                bottom: 24,
+                child: PoseEtiqueta(resultado: pose),
+              ),
           ],
         ),
       },
@@ -99,6 +106,7 @@ class _PainelInfo extends StatelessWidget {
           : frame.temMao
           ? 'Mão: ${(frame.score * 100).toStringAsFixed(0)}%'
           : 'Nenhuma mão',
+      if (vm.erroClassificador != null) vm.erroClassificador!,
     ];
     return DecoratedBox(
       decoration: BoxDecoration(
