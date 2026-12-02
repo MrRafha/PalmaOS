@@ -63,28 +63,34 @@ class _PontosPainter extends CustomPainter {
     );
     final tela = [for (final p in pontos) t.mapOffset(p)];
 
-    final linha = Paint()
-      ..color = Colors.tealAccent
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    for (final c in handLandmarkConnections) {
-      canvas.drawLine(tela[c[0].index], tela[c[1].index], linha);
-    }
-
-    final ponto = Paint()..color = Colors.white;
-    final pulso = Paint()..color = Colors.redAccent;
-    final indicador = Paint()..color = Colors.amber;
-    for (var i = 0; i < tela.length; i++) {
-      final cor = switch (i) {
-        0 => pulso,
-        8 => indicador,
-        _ => ponto,
-      };
-      canvas.drawCircle(tela[i], i == 0 || i == 8 ? 7 : 4.5, cor);
-    }
+    desenharMao(canvas, tela);
   }
 
   @override
   bool shouldRepaint(_PontosPainter old) =>
       old.frame != frame || old.espelhar != espelhar;
+}
+
+/// Desenha o esqueleto da mão já em coordenadas de tela: conexões, pontos,
+/// pulso em vermelho e ponta do indicador em amarelo.
+void desenharMao(Canvas canvas, List<Offset> tela) {
+  final linha = Paint()
+    ..color = Colors.tealAccent
+    ..strokeWidth = 3
+    ..strokeCap = StrokeCap.round;
+  for (final c in handLandmarkConnections) {
+    canvas.drawLine(tela[c[0].index], tela[c[1].index], linha);
+  }
+
+  final ponto = Paint()..color = Colors.white;
+  final pulso = Paint()..color = Colors.redAccent;
+  final indicador = Paint()..color = Colors.amber;
+  for (var i = 0; i < tela.length; i++) {
+    final cor = switch (i) {
+      0 => pulso,
+      8 => indicador,
+      _ => ponto,
+    };
+    canvas.drawCircle(tela[i], i == 0 || i == 8 ? 7 : 4.5, cor);
+  }
 }

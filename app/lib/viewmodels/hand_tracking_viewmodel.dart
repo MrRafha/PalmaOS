@@ -5,21 +5,30 @@ import 'package:hand_detection/hand_detection.dart'
 
 import '../models/hand_frame.dart';
 import '../services/camera_service.dart';
+import '../services/feature_extractor.dart';
 import '../services/hand_landmark_service.dart';
+import '../services/pose_classifier.dart';
 
 enum EstadoRastreamento { iniciando, rodando, erro }
 
-/// Liga câmera e detector de pontos e guarda o estado do último frame.
+/// Liga câmera, detector de pontos e classificador de pose, e guarda o
+/// estado do último frame.
 class HandTrackingViewModel extends ChangeNotifier {
   HandTrackingViewModel({
     CameraService? camera,
     HandLandmarkService? detector,
+    Future<PoseClassifier> Function()? carregarClassificador,
   }) : _camera = camera ?? CameraService(),
-       _detector = detector ?? HandLandmarkService();
+       _detector = detector ?? HandLandmarkService(),
+       _carregarClassificador = carregarClassificador ?? PoseClassifier.carregar;
 
   final CameraService _camera;
   final HandLandmarkService _detector;
+  final Future<PoseClassifier> Function() _carregarClassificador;
+  final FeatureExtractor _extrator = const FeatureExtractor();
   final FpsCounter _contadorFps = FpsCounter();
+  PoseClassifier? _classificador;
+  String? _erroClassificador;
 
   EstadoRastreamento _estado = EstadoRastreamento.iniciando;
   String? _erro;
@@ -47,6 +56,9 @@ class HandTrackingViewModel extends ChangeNotifier {
   bool get usaGpu => _detector.usaGpu;
   bool get ocupado => _trocando;
 
+  /// Erro ao carregar o modelo de pose; o rastreamento continua sem pose.
+  String? get erroClassificador => _erroClassificador;
+
   /// Alterna o detector entre CPU (Interpreter/XNNPACK) e GPU (CompiledModel),
   /// para comparar o fps no aparelho (plano B da etapa 1).
   Future<void> alternarMotor() async {
@@ -71,6 +83,7 @@ class HandTrackingViewModel extends ChangeNotifier {
     _estado = EstadoRastreamento.iniciando;
     _erro = null;
     notifyListeners();
+    await _carregarModeloDePose();
     try {
       await _detector.inicializar(usarGpu: _detector.usaGpu);
       await _camera.inicializar();
@@ -86,6 +99,18 @@ class HandTrackingViewModel extends ChangeNotifier {
       _erro = 'Erro ao iniciar: $e';
     }
     if (!_liberado) notifyListeners();
+  }
+
+  Future<void> _carregarModeloDePose() async {
+    if (_classificador != null) return;
+    try {
+      _classificador = await _carregarClassificador();
+      _erroClassificador = null;
+    } catch (e) {
+      // Sem modelo o app ainda mostra os pontos; só a pose fica de fora.
+      _erroClassificador = 'Modelo de pose não carregou: $e';
+      debugPrint(_erroClassificador);
+    }
   }
 
   Future<void> trocarCamera() async {
@@ -125,7 +150,11 @@ class HandTrackingViewModel extends ChangeNotifier {
     }
     if (resultado == null || _trocando || _liberado) return; // descartado
 
-    _frame = resultado;
+    final pontos = resultado.pontos;
+    final classificador = _classificador;
+    _frame = pontos != null && classificador != null
+        ? resultado.comPose(classificador.classificar(_extrator.extrair(pontos)))
+        : resultado;
     _latenciaMs = relogio.elapsedMilliseconds;
     if (_contadorFps.tick()) _fps = _contadorFps.fps;
     notifyListeners();
@@ -144,6 +173,7 @@ class HandTrackingViewModel extends ChangeNotifier {
     _liberado = true;
     _camera.liberar();
     _detector.liberar();
+    _classificador?.fechar();
     super.dispose();
   }
 }
