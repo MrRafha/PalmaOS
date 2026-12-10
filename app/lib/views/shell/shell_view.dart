@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/app_interno.dart';
 import '../../viewmodels/camera_app_viewmodel.dart';
+import '../../viewmodels/camera_nativa_viewmodel.dart';
 import '../../viewmodels/collection_viewmodel.dart';
 import '../../viewmodels/galeria_viewmodel.dart';
 import '../../viewmodels/hand_tracking_viewmodel.dart';
@@ -16,6 +17,7 @@ import '../apps/galeria_view.dart';
 import '../apps/laboratorio_view.dart';
 import '../apps/oculos_view.dart';
 import '../apps/sobre_view.dart';
+import '../debug/camera_nativa_view.dart';
 import '../debug/landmarks_debug_view.dart';
 import '../widgets/cursor_overlay.dart';
 import '../widgets/hand_preview.dart';
@@ -228,6 +230,10 @@ class _EscopoDoApp extends StatelessWidget {
       create: (ctx) => CollectionViewModel(ctx.read<HandTrackingViewModel>()),
       child: child,
     ),
+    AppInterno.cameraNativa => ChangeNotifierProvider(
+      create: (_) => CameraNativaViewModel(),
+      child: child,
+    ),
     AppInterno.oculos ||
     AppInterno.sobre ||
     AppInterno.pontos ||
@@ -271,6 +277,7 @@ class _Conteudo extends StatelessWidget {
     AppInterno.sobre => const SobreView(),
     AppInterno.coleta => const ColetaView(),
     AppInterno.pontos => const LandmarksDebugView(),
+    AppInterno.cameraNativa => const CameraNativaView(),
   };
 }
 

@@ -48,3 +48,12 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Câmera nativa (Etapa 8b). Mesma versão do camera_android_camerax, para
+    // não haver duas versões do CameraX no app.
+    val cameraxVersion = "1.6.2"
+    implementation("androidx.camera:camera-core:$cameraxVersion")
+    implementation("androidx.camera:camera-camera2:$cameraxVersion")
+    implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
+}

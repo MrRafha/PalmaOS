@@ -2,6 +2,7 @@ package io.github.mrrafha.palmaos
 
 import android.view.KeyEvent
 import android.view.WindowManager
+import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -16,9 +17,17 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var canal: MethodChannel? = null
     private var modoOculos = false
+    private var cameraNativa: PalmaCameraPlugin? = null
 
+    @OptIn(ExperimentalCamera2Interop::class)
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        cameraNativa = PalmaCameraPlugin(
+            this,
+            this,
+            flutterEngine.dartExecutor.binaryMessenger,
+            flutterEngine.renderer,
+        )
         canal = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "palmaos/oculos").apply {
             setMethodCallHandler { chamada, resultado ->
                 when (chamada.method) {
@@ -30,6 +39,12 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        cameraNativa?.liberar()
+        cameraNativa = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     private fun ativar(ligado: Boolean) {
