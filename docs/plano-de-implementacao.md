@@ -275,6 +275,18 @@ Comportamento:
 
 ---
 
+## Etapa 8b — Câmera nativa e 30 fps
+
+Plano detalhado em [`plano-camera-30fps.md`](plano-camera-30fps.md). Vem antes do mundo 3D: no VR Box a câmera é o que o usuário vê do quarto.
+
+- [ ] Fase 0: medir o pipeline atual em profile
+- [ ] Fase 1: prova de conceito CameraX (preview HD + análise)
+- [ ] Fase 2: trocar a câmera do app inteiro
+- [ ] Fase 3: detecção mais rápida
+- [ ] Fase 4: cursor previsto entre detecções
+- [ ] Fase 5: modo óculos e uso prolongado
+- [ ] Fase 6: tabela antes × depois e documentação
+
 ## Etapa 9 — Testes, relatório e vídeo
 
 - [ ] Teste com 3–5 pessoas: roteiro fixo (abrir galeria, passar 3 fotos, voltar, tirar foto), medindo tempo e erros. Registrar em `docs/resultados.md`

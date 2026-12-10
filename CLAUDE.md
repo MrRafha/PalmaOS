@@ -7,6 +7,7 @@ Shell para Android controlado por gestos da mão (câmera + ML), com modo óculo
 - `docs/plano-de-implementacao.md`: **roteiro de execução por etapas, com caixas de seleção. Comece por aqui e trabalhe uma etapa por vez.**
 - `docs/gestos.md`: classes do modelo, comandos e máquina de estados
 - `docs/arquitetura.md`: camadas MVVM, fluxo por frame, consistência Python × Flutter
+- `docs/plano-camera-30fps.md`: plano da câmera nativa e da meta de 30 fps (Etapa 8b)
 - `docs/modo-oculos.md`, `docs/riscos.md`, `docs/cronograma.md`
 - `notebook/PalmaOS_Training.ipynb`: treino no Colab (não editar o JSON do notebook à mão)
 - `app/`: projeto Flutter
