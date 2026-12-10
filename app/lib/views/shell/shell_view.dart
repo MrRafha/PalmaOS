@@ -1,3 +1,5 @@
+import 'dart:ui' show FrameTiming;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -45,10 +47,24 @@ class _ShellViewState extends State<ShellView> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _rastreamento.iniciar());
+    WidgetsBinding.instance.addTimingsCallback(_aoMedirQuadros);
+  }
+
+  /// Tempo de cada quadro da interface, para o medidor de desempenho. Conta
+  /// a etapa mais lenta (construção na thread da interface ou desenho na de
+  /// raster), que é o que faz o quadro passar de 16,7 ms.
+  void _aoMedirQuadros(List<FrameTiming> quadros) {
+    for (final q in quadros) {
+      final pior = q.buildDuration > q.rasterDuration
+          ? q.buildDuration
+          : q.rasterDuration;
+      _rastreamento.medidor.quadroInterface(pior);
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeTimingsCallback(_aoMedirQuadros);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

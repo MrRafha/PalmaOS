@@ -8,6 +8,7 @@ import 'package:flutter_litert/flutter_litert.dart' show FrameThrottle;
 import 'package:hand_detection/hand_detection.dart';
 
 import '../models/hand_frame.dart';
+import 'medidor_desempenho.dart';
 
 /// Recebe frames da câmera e devolve os 21 pontos da mão em pixels.
 ///
@@ -18,9 +19,12 @@ class HandLandmarkService {
   /// [rastrear]: segue a mão entre frames (vídeo). Desligar para fotos
   /// independentes (Laboratório), senão a região de uma foto é reaproveitada
   /// na seguinte.
-  HandLandmarkService({this.rastrear = true});
+  HandLandmarkService({this.rastrear = true, this.medidor});
 
   final bool rastrear;
+
+  /// Recebe o tempo de preparar e de detectar cada frame (Etapa 8b).
+  MedidorDesempenho? medidor;
 
   /// Lado maior da imagem entregue ao detector.
   static const int maxDim = 640;
@@ -78,11 +82,15 @@ class HandLandmarkService {
         maxDim: maxDim,
       );
 
-      final maos = await detector.detectFromCameraImage(
-        imagem,
-        rotation: rotacao,
-        maxDim: maxDim,
-      );
+      // Igual ao `detectFromCameraImage`, separado em duas partes para
+      // medir a preparação (thread da interface) e a detecção (isolate).
+      final relogio = Stopwatch()..start();
+      final quadro = prepareCameraFrameFromImage(imagem, rotation: rotacao);
+      medidor?.tempo(EtapaPipeline.preparar, relogio.elapsed);
+      if (quadro == null) return HandFrame(pontos: null, tamanhoImagem: tamanho);
+      relogio.reset();
+      final maos = await detector.detectFromCameraFrame(quadro, maxDim: maxDim);
+      medidor?.tempo(EtapaPipeline.detectar, relogio.elapsed);
 
       if (maos.isEmpty || !maos.first.hasLandmarks) {
         return HandFrame(pontos: null, tamanhoImagem: tamanho);
