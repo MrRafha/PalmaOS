@@ -47,7 +47,7 @@ As features já normalizadas, na ordem de `feature_names` em `trained_model/feat
 
 ## Gerações do dataset
 
-- `features.csv`: a geração atual, começada do zero em 10/12/2026. Em 11/12/2026: 802 amostras de `p01`, câmera traseira (aberta 166, punho 170, apontar 166, pinça 171, outro 129). Pinça com o polegar encostado no indicador (distância 0,05–0,12 nas features).
+- `features.csv`: a geração atual, começada do zero em 10/12/2026. Em 11/12/2026: 802 amostras de `p01`, câmera traseira (aberta 166, punho 170, apontar 166, pinça 171, outro 129). Pinça com o polegar encostado no indicador (distância 0,05–0,12 nas features). Depois, +72 de apontar e +118 de pinça partindo do apontar (outros dedos fechados), a pinça do clique, que o Treino 3 confundia com `outro`: 992 amostras (aberta 166, punho 170, apontar 238, pinça 289, outro 129).
 - `arquivo/treino2-features.csv`: as 2134 amostras do Treino 2 (2 pessoas), guardadas para reproduzir os números de [`docs/resultados.md`](../docs/resultados.md).
 
 No app, o botão **Começar dataset novo** da Coleta faz o mesmo no celular: guarda o arquivo atual como `features-AAAAMMDD-HHMMSS.csv` e começa um vazio.
