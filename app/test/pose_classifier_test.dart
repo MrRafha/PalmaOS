@@ -106,8 +106,9 @@ void main() {
       total++;
       if (r.pose == real) acertos++;
     }
-    expect(total, greaterThan(1000));
-    // Treino + validação + teste juntos; no teste sozinho foi 0,942.
+    // Treino 3: 802 amostras de uma pessoa (dataset novo de 11/12/2026).
+    expect(total, greaterThan(500));
+    // Treino + validação + teste juntos (no Treino 3: 797 de 802).
     expect(acertos / total, greaterThan(0.9), reason: '$acertos de $total');
   });
 }

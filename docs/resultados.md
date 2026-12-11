@@ -1,5 +1,32 @@
 # Resultados
 
+## Treino 3 — 11/12/2026 (dataset novo, uma pessoa)
+
+### Dataset
+
+Primeira geração do dataset começado do zero (PR #3), coletada com o app já em paisagem e só com a câmera traseira.
+
+| Classe | Amostras |
+|---|---|
+| aberta | 166 |
+| punho | 170 |
+| apontar | 166 |
+| pinça | 171 |
+| outro | 129 |
+| **Total** | **802** (`p01`, traseira) |
+
+- Sem linhas quebradas, valores inválidos ou duplicatas; normalização conferida (pulso em 0, ponto 9 em (0, -1)).
+- Pinça refeita: polegar encostado no indicador em todas as amostras (distância 0,05–0,12 nas features; no Treino 2 a média era 0,32).
+
+### Modelo do app
+
+- Treinado no Colab em modo `csv`. Com uma pessoa só, a divisão é aleatória e a validação cruzada por pessoa é pulada: a acurácia de teste é **otimista** (mesma mão no treino e no teste).
+- No app (`pose_classifier_test`): acerta **797 de 802** amostras do dataset (99,4%, treino + validação + teste juntos) e bate com as probabilidades do Python (`model_vectors.json`).
+
+### Próximos passos
+
+- Coletar pelo menos mais 2 pessoas (mesma pinça, polegar encostado) para a validação cruzada por pessoa rodar pela primeira vez.
+
 ## Treino 2 — 02/12/2026 (duas pessoas, foco na câmera traseira)
 
 ### Dataset
