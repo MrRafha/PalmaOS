@@ -1,5 +1,19 @@
 # Resultados
 
+## Treino 4 — 11/12/2026 (pinça do clique)
+
+No teste do Treino 3 o clique quase não saía. O rastro `[gesto]` mostrou a causa: a pinça feita **partindo do apontar** (outros dedos fechados) saía com 47–64% de confiança, abaixo do limiar de 0,7, ou como `outro` (75–89%). O dataset só tinha pinça com os outros dedos abertos ou meio abertos.
+
+### Dataset
+
++118 amostras de pinça partindo do apontar (99% com o dedo médio dobrado) e +72 de apontar: **992 amostras** de `p01` (aberta 166, punho 170, apontar 238, pinça 289, outro 129).
+
+### Modelo do app
+
+- Acerta **983 de 992** no dataset (99,1%; treino + validação + teste juntos, ainda otimista com uma pessoa).
+- Pinça do clique: **116 de 118** reconhecidas acima de 0,7.
+- Erros restantes: apontar → aberta (4), e um caso isolado em cada outra classe. 9 amostras ficam abaixo de 0,7.
+
 ## Treino 3 — 11/12/2026 (dataset novo, uma pessoa)
 
 ### Dataset

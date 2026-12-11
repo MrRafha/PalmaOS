@@ -108,7 +108,7 @@ void main() {
     }
     // Treino 3: 802 amostras de uma pessoa (dataset novo de 11/12/2026).
     expect(total, greaterThan(500));
-    // Treino + validação + teste juntos (no Treino 3: 797 de 802).
+    // Treino + validação + teste juntos (Treino 4: 983 de 992).
     expect(acertos / total, greaterThan(0.9), reason: '$acertos de $total');
   });
 }
