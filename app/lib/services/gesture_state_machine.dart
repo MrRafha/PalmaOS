@@ -106,10 +106,13 @@ class GestureStateMachine {
             emitir(const Clicar());
           }
           _entrar(EstadoGesto.cursor, agora);
-        } else if ((pose == HandPose.outro || pose == null) &&
+        } else if ((pose == HandPose.outro ||
+                pose == HandPose.punho ||
+                pose == null) &&
             agora - _inicioEstado <= GestureConfig.cliqueMaximo) {
-          // Ao abrir a pinça a mão passa por poses de transição ("outro")
-          // ou some por um instante: espera o apontar até o fim do prazo.
+          // Ao abrir a pinça a mão passa por poses de transição ("outro",
+          // às vezes "punho", com os dedos ainda fechados) ou some por um
+          // instante: espera o apontar até o fim do prazo.
         } else {
           _entrarPelaPose(pose, agora, pulso); // soltou sem voltar a apontar
         }

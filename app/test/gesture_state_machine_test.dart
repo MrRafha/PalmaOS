@@ -103,6 +103,15 @@ void main() {
       expect(s.nomes, ['clicar']);
     });
 
+    test('clique tolera "punho" ao soltar a pinça', () {
+      final s = Simulador()
+        ..frames(HandPose.apontar, 3)
+        ..frames(HandPose.pinca, 5)
+        ..frames(HandPose.punho, 4)
+        ..frames(HandPose.apontar, 3);
+      expect(s.nomes, ['clicar']);
+    });
+
     test('pinça que termina em outra pose, sem apontar, não clica', () {
       final s = Simulador()
         ..frames(HandPose.apontar, 3)

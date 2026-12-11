@@ -23,7 +23,10 @@ abstract final class GestureConfig {
   ///
   /// 02/12: 600 → 800 ms. A 13 fps a suavização (3 frames) já consome
   /// ~230 ms de cada transição e o clique ficava difícil.
-  static const Duration cliqueMaximo = Duration(milliseconds: 800);
+  /// 11/12: 800 → 1000 ms. No teste do Treino 4 os cliques que saíram
+  /// levaram de 206 a 794 ms (dois perto do limite) e os arrastos de
+  /// verdade duraram mais de 1,4 s.
+  static const Duration cliqueMaximo = Duration(milliseconds: 1000);
 
   /// Mão aberta parada por este tempo → voltar.
   static const Duration abertaParadaVoltar = Duration(milliseconds: 1000);
