@@ -279,8 +279,8 @@ Comportamento:
 
 Plano detalhado em [`plano-camera-30fps.md`](plano-camera-30fps.md). Vem antes do mundo 3D: no VR Box a câmera é o que o usuário vê do quarto.
 
-- [ ] Fase 0: medir o pipeline atual em profile
-- [ ] Fase 1: prova de conceito CameraX (preview HD + análise)
+- [x] Fase 0: medir o pipeline atual em profile
+- [x] Fase 1: prova de conceito CameraX (preview HD + análise)
 - [ ] Fase 2: trocar a câmera do app inteiro
 - [ ] Fase 3: detecção mais rápida
 - [ ] Fase 4: cursor previsto entre detecções
