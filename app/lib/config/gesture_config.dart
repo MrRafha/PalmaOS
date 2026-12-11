@@ -33,6 +33,15 @@ abstract final class GestureConfig {
   /// de mão duraram menos de 400 ms (objetos do fundo vistos como mão).
   static const double detectorConfiancaPalma = 0.7;
 
+  /// Tamanho mínimo da mão (pulso → base do dedo médio, em larguras da
+  /// imagem) para ela valer. Mãos menores estão longe: são de outra pessoa
+  /// na frente da câmera, não do usuário. Com a mão a ~50 cm da câmera o
+  /// tamanho fica em ~0,14; a 1 m, ~0,07; a 2 m, ~0,035.
+  ///
+  /// 11/12: criado depois do teste no IFPI, em que a palma aberta de um
+  /// amigo na frente da câmera tirou a mão do usuário.
+  static const double tamanhoMinimoMao = 0.07;
+
   /// Confiança mínima dos pontos para manter a mão. Fica no padrão: subir
   /// faz a mão sumir na pinça, quando os dedos se escondem.
   static const double detectorConfiancaPontos = 0.5;

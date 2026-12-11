@@ -81,11 +81,20 @@ class HandLandmarkService {
       return HandFrame(pontos: null, tamanhoImagem: tamanho);
     }
     final mao = maos.first;
-    return HandFrame(
+    final resultado = HandFrame(
       pontos: [for (final p in mao.landmarks) Offset(p.x, p.y)],
       tamanhoImagem: tamanho,
       score: mao.score,
     );
+    // Mão longe da câmera (outra pessoa na frente): não vale, e o
+    // rastreamento é zerado para o detector procurar de novo em vez de
+    // continuar seguindo essa mão.
+    if (rastrear &&
+        (resultado.tamanhoMao ?? 0) < GestureConfig.tamanhoMinimoMao) {
+      await detector.resetTracking();
+      return HandFrame(pontos: null, tamanhoImagem: tamanho);
+    }
+    return resultado;
   }
 
   /// Detecta a mão numa foto (JPEG/PNG). Os pontos vêm em pixels da imagem

@@ -27,6 +27,15 @@ class HandFrame {
 
   bool get temMao => pontos != null;
 
+  /// Tamanho da mão na imagem: distância do pulso (ponto 0) à base do
+  /// dedo médio (ponto 9) dividida pela largura da imagem. Mede o quão
+  /// perto a mão está da câmera; `null` sem mão.
+  double? get tamanhoMao {
+    final p = pontos;
+    if (p == null || p.length < 10 || tamanhoImagem.width <= 0) return null;
+    return (p[9] - p[0]).distance / tamanhoImagem.width;
+  }
+
   HandFrame comPose(ResultadoPose? pose) => HandFrame(
     pontos: pontos,
     tamanhoImagem: tamanhoImagem,
