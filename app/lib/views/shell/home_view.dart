@@ -14,7 +14,6 @@ IconData iconeDoApp(AppInterno app) => switch (app) {
   AppInterno.sobre => Icons.back_hand,
   AppInterno.coleta => Icons.dataset,
   AppInterno.pontos => Icons.bug_report,
-  AppInterno.cameraNativa => Icons.hd,
 };
 
 /// Tela inicial: grade paginada de apps, 2×2 por página, com ícones grandes

@@ -1,110 +1,100 @@
-import 'package:camera/camera.dart';
-import 'package:flutter/services.dart' show DeviceOrientation;
+import 'package:flutter/services.dart'
+    show DeviceOrientation, PlatformException;
+import 'package:permission_handler/permission_handler.dart';
 
-/// Cuida da câmera: inicializa, troca frontal/traseira e entrega o stream de
-/// frames.
+import '../models/preview_camera.dart';
+import '../models/quadro_camera.dart';
+import 'camera_nativa_service.dart';
+
+/// Cuida da câmera do app (CameraX, via [CameraNativaService]): abre, troca
+/// frontal/traseira, acompanha a orientação da interface, entrega os frames
+/// da análise e tira fotos.
 class CameraService {
-  List<CameraDescription> _cameras = const [];
-  CameraController? _controller;
+  CameraService({CameraNativaService? nativa})
+    : _nativa = nativa ?? CameraNativaService();
+
+  final CameraNativaService _nativa;
+
+  InfoCameraNativa? _info;
+  PreviewCamera? _preview;
+
   /// Traseira por padrão: o PalmaOS é feito para os óculos (VR Box), em que
   /// só a câmera traseira vê a mão. A frontal fica para depurar.
-  CameraLensDirection _direcao = CameraLensDirection.back;
+  bool _querFrontal = false;
 
   /// Orientação da interface: retrato (modo suporte) ou paisagem (óculos).
   DeviceOrientation _orientacao = DeviceOrientation.portraitUp;
   DeviceOrientation get orientacao => _orientacao;
 
+  /// `null` enquanto a câmera está fechada.
+  PreviewCamera? get preview => _preview;
+  InfoCameraNativa? get info => _info;
+  bool get aberta => _info != null;
+
+  bool get isFrontal => _info?.frontal ?? false;
   bool get isTraseira => !isFrontal;
-
-  CameraController? get controller => _controller;
-
-  bool get isFrontal =>
-      _controller?.description.lensDirection == CameraLensDirection.front;
-
-  int get sensorOrientation => _controller?.description.sensorOrientation ?? 0;
-
+  int get sensorOrientation => _info?.rotacaoSensor ?? 0;
   bool get temDuasCameras =>
-      _cameras.any((c) => c.lensDirection == CameraLensDirection.front) &&
-      _cameras.any((c) => c.lensDirection == CameraLensDirection.back);
+      (_info?.temFrontal ?? false) && (_info?.temTraseira ?? false);
+  bool get fotoDisponivel => _info?.fotoDisponivel ?? false;
 
-  /// Abre a câmera na direção pedida; sem direção, reabre a última usada
-  /// (traseira na primeira vez).
-  Future<void> inicializar({CameraLensDirection? direcao}) async {
-    await liberar();
-    _direcao = direcao ?? _direcao;
-    if (_cameras.isEmpty) _cameras = await availableCameras();
-    if (_cameras.isEmpty) {
-      throw CameraException('SemCamera', 'Nenhuma câmera encontrada.');
+  /// Abre a câmera do lado pedido; sem lado, reabre a última usada.
+  Future<void> inicializar({bool? frontal}) async {
+    _querFrontal = frontal ?? _querFrontal;
+    _info = null;
+    _preview = null;
+    // O CameraX não pede a permissão sozinho (o plugin `camera` pedia).
+    if (!await Permission.camera.request().isGranted) {
+      throw PlatformException(
+        code: 'permission',
+        message: 'Permissão da câmera negada',
+      );
     }
-    final descricao = _cameras.firstWhere(
-      (c) => c.lensDirection == _direcao,
-      orElse: () => _cameras.first,
+    final info = await _nativa.abrir(
+      frontal: _querFrontal,
+      rotacaoTela: rotacaoTela(_orientacao),
     );
-
-    final controller = CameraController(
-      descricao,
-      // 320×240 no Android. Os modelos usam entradas de 192–224 px, então
-      // uma imagem maior só encarece a conversão YUV e a cópia para o
-      // isolate (medido no M32: medium = 7 fps na CPU).
-      ResolutionPreset.low,
-      enableAudio: false,
-      // Evita que o Android caia para JPEG no stream.
-      imageFormatGroup: ImageFormatGroup.yuv420,
+    _info = info;
+    _preview = PreviewCamera(
+      textureId: info.textureId,
+      tamanhoBuffer: info.tamanhoPreview,
+      rotacaoGraus: info.rotacaoPreview,
+      espelhar: info.frontal,
     );
-    await controller.initialize();
-    // Retrato no modo suporte, paisagem no modo óculos.
-    await controller.lockCaptureOrientation(_orientacao);
-    _controller = controller;
   }
 
-  Future<void> iniciarStream(void Function(CameraImage) aoReceberFrame) async {
-    final controller = _controller;
-    if (controller == null || controller.value.isStreamingImages) return;
-    await controller.startImageStream(aoReceberFrame);
-  }
+  /// Próximo frame da análise; `null` quando a câmera fechou.
+  Future<QuadroCamera?> proximo() => _nativa.proximo();
 
-  /// Tira uma foto sem parar o rastreamento. Se o aparelho não deixar
-  /// fotografar com o stream ligado, pausa o stream só durante a foto.
-  Future<XFile> tirarFoto(void Function(CameraImage) aoReceberFrame) async {
-    final controller = _controller;
-    if (controller == null) {
-      throw CameraException('SemCamera', 'A câmera não está aberta.');
-    }
-    try {
-      return await controller.takePicture();
-    } on CameraException {
-      if (!controller.value.isStreamingImages) rethrow;
-      await controller.stopImageStream();
-      try {
-        return await controller.takePicture();
-      } finally {
-        await controller.startImageStream(aoReceberFrame);
-      }
-    }
-  }
+  /// Tira uma foto em resolução alta (sem parar a análise) e devolve o
+  /// caminho do JPEG.
+  Future<String> tirarFoto() => _nativa.tirarFoto();
 
-  /// Troca a orientação travada da captura (ao entrar/sair do modo óculos).
+  /// Troca a orientação da interface (ao entrar/sair do modo óculos).
   Future<void> travarOrientacao(DeviceOrientation orientacao) async {
     _orientacao = orientacao;
-    await _controller?.lockCaptureOrientation(orientacao);
+    if (!aberta) return;
+    final graus = await _nativa.orientar(rotacaoTela(orientacao));
+    _preview = _preview?.comRotacao(graus);
   }
 
   /// Fecha a câmera atual e abre a do outro lado.
-  Future<void> trocarCamera() async {
-    final novaDirecao = isFrontal
-        ? CameraLensDirection.back
-        : CameraLensDirection.front;
-    await liberar();
-    await inicializar(direcao: novaDirecao);
-  }
+  Future<void> trocarCamera() => inicializar(frontal: !isFrontal);
+
+  Future<double> fpsAnalise() => _nativa.fpsAnalise();
 
   Future<void> liberar() async {
-    final controller = _controller;
-    _controller = null;
-    if (controller == null) return;
-    if (controller.value.isStreamingImages) {
-      await controller.stopImageStream();
-    }
-    await controller.dispose();
+    if (_info == null) return;
+    _info = null;
+    _preview = null;
+    await _nativa.fechar();
   }
+
+  /// `Surface.ROTATION_*` do Android para cada orientação da interface.
+  static int rotacaoTela(DeviceOrientation o) => switch (o) {
+    DeviceOrientation.portraitUp => 0,
+    DeviceOrientation.landscapeLeft => 1,
+    DeviceOrientation.portraitDown => 2,
+    DeviceOrientation.landscapeRight => 3,
+  };
 }

@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../models/app_interno.dart';
 import '../../viewmodels/camera_app_viewmodel.dart';
-import '../../viewmodels/camera_nativa_viewmodel.dart';
 import '../../viewmodels/collection_viewmodel.dart';
 import '../../viewmodels/galeria_viewmodel.dart';
 import '../../viewmodels/hand_tracking_viewmodel.dart';
@@ -17,7 +16,6 @@ import '../apps/galeria_view.dart';
 import '../apps/laboratorio_view.dart';
 import '../apps/oculos_view.dart';
 import '../apps/sobre_view.dart';
-import '../debug/camera_nativa_view.dart';
 import '../debug/landmarks_debug_view.dart';
 import '../widgets/cursor_overlay.dart';
 import '../widgets/hand_preview.dart';
@@ -48,7 +46,9 @@ class _ShellViewState extends State<ShellView> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _rastreamento.iniciar());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _rastreamento.iniciar(),
+    );
     WidgetsBinding.instance.addTimingsCallback(_aoMedirQuadros);
   }
 
@@ -230,14 +230,7 @@ class _EscopoDoApp extends StatelessWidget {
       create: (ctx) => CollectionViewModel(ctx.read<HandTrackingViewModel>()),
       child: child,
     ),
-    AppInterno.cameraNativa => ChangeNotifierProvider(
-      create: (_) => CameraNativaViewModel(),
-      child: child,
-    ),
-    AppInterno.oculos ||
-    AppInterno.sobre ||
-    AppInterno.pontos ||
-    null => child,
+    AppInterno.oculos || AppInterno.sobre || AppInterno.pontos || null => child,
   };
 }
 
@@ -277,7 +270,6 @@ class _Conteudo extends StatelessWidget {
     AppInterno.sobre => const SobreView(),
     AppInterno.coleta => const ColetaView(),
     AppInterno.pontos => const LandmarksDebugView(),
-    AppInterno.cameraNativa => const CameraNativaView(),
   };
 }
 
@@ -289,20 +281,14 @@ class _MiniCamera extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<HandTrackingViewModel>();
-    final controller = vm.cameraController;
-    if (controller == null || !controller.value.isInitialized) {
-      return const SizedBox.shrink();
-    }
+    final preview = vm.preview;
+    if (preview == null) return const SizedBox.shrink();
     return IgnorePointer(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: SizedBox(
           width: 140,
-          child: HandPreview(
-            controller: controller,
-            frame: vm.frame,
-            espelhar: vm.isFrontal,
-          ),
+          child: HandPreview(preview: preview, frame: vm.frame),
         ),
       ),
     );
@@ -315,14 +301,8 @@ class _FundoCamera extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<HandTrackingViewModel>();
-    final controller = vm.cameraController;
-    if (controller == null || !controller.value.isInitialized) {
-      return const ColoredBox(color: Colors.black);
-    }
-    return CameraFundo(
-      controller: controller,
-      frame: vm.frame,
-      espelhar: vm.isFrontal,
-    );
+    final preview = vm.preview;
+    if (preview == null) return const ColoredBox(color: Colors.black);
+    return CameraFundo(preview: preview, frame: vm.frame);
   }
 }

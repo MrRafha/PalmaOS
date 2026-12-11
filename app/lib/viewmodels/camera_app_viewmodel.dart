@@ -1,11 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import 'galeria_viewmodel.dart';
 import 'hand_tracking_viewmodel.dart';
 
-/// App Câmera: tira foto com a mesma câmera do rastreamento (sem parar o
-/// stream, se o aparelho deixar) e salva na galeria.
+/// App Câmera: tira foto em resolução alta com a mesma câmera do
+/// rastreamento (sem parar a detecção) e salva na galeria.
 class CameraAppViewModel extends ChangeNotifier {
   CameraAppViewModel(this._rastreamento);
 
@@ -30,7 +32,7 @@ class CameraAppViewModel extends ChangeNotifier {
     _mensagem = null;
     _notificar();
     try {
-      final arquivo = await _rastreamento.tirarFoto();
+      final arquivo = File(await _rastreamento.tirarFoto());
       _fotosTiradas++;
       _ultimaFoto = await arquivo.readAsBytes();
       _notificar();

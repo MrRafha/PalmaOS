@@ -1,57 +1,31 @@
-import 'package:camera/camera.dart';
-import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:flutter_litert/flutter_litert.dart' show CoverFitTransform;
 import 'package:hand_detection/hand_detection.dart'
     show handLandmarkConnections;
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/hand_frame.dart';
-
-/// `true` quando a captura está travada em paisagem (modo óculos).
-bool previewEmPaisagem(CameraController controller) {
-  final o =
-      controller.value.lockedCaptureOrientation ??
-      controller.value.deviceOrientation;
-  return o == DeviceOrientation.landscapeLeft ||
-      o == DeviceOrientation.landscapeRight;
-}
+import '../../models/preview_camera.dart';
 
 /// Câmera em tela cheia (corte `BoxFit.cover`) com os pontos da mão. É o
 /// mesmo corte usado para pôr o cursor na tela (`coverParaTela`), então o
 /// cursor fica sobre o dedo.
 class CameraFundo extends StatelessWidget {
-  const CameraFundo({
-    super.key,
-    required this.controller,
-    required this.frame,
-    required this.espelhar,
-  });
+  const CameraFundo({super.key, required this.preview, required this.frame});
 
-  final CameraController controller;
+  final PreviewCamera preview;
   final HandFrame? frame;
-  final bool espelhar;
 
   @override
   Widget build(BuildContext context) {
-    final tamanho = controller.value.previewSize;
-    if (tamanho == null) return const SizedBox.expand();
+    final tela = preview.tamanhoNaTela;
     return SizedBox.expand(
       child: ClipRect(
         child: FittedBox(
           fit: BoxFit.cover,
-          // previewSize vem em paisagem; em retrato, inverte.
           child: SizedBox(
-            width: previewEmPaisagem(controller)
-                ? tamanho.width
-                : tamanho.height,
-            height: previewEmPaisagem(controller)
-                ? tamanho.height
-                : tamanho.width,
-            child: HandPreview(
-              controller: controller,
-              frame: frame,
-              espelhar: espelhar,
-            ),
+            width: tela.width,
+            height: tela.height,
+            child: HandPreview(preview: preview, frame: frame),
           ),
         ),
       ),
@@ -59,38 +33,59 @@ class CameraFundo extends StatelessWidget {
   }
 }
 
-/// Preview da câmera em retrato com o esqueleto da mão desenhado por cima.
+/// Imagem da câmera (textura do CameraX) com o esqueleto da mão por cima,
+/// na proporção da imagem.
+///
+/// Preview e análise são 4:3 e têm o mesmo campo de visão, então os pontos,
+/// que vêm da análise em baixa resolução, caem no lugar certo da imagem HD.
 class HandPreview extends StatelessWidget {
-  const HandPreview({
-    super.key,
-    required this.controller,
-    required this.frame,
-    required this.espelhar,
-  });
+  const HandPreview({super.key, required this.preview, required this.frame});
 
-  final CameraController controller;
+  final PreviewCamera preview;
   final HandFrame? frame;
-
-  /// `true` na câmera frontal: o preview vem espelhado e os pontos não.
-  final bool espelhar;
 
   @override
   Widget build(BuildContext context) {
-    // aspectRatio do controller é largura/altura do sensor (paisagem);
-    // em retrato o preview fica com o inverso.
-    final aspecto = previewEmPaisagem(controller)
-        ? controller.value.aspectRatio
-        : 1 / controller.value.aspectRatio;
     return AspectRatio(
-      aspectRatio: aspecto,
+      aspectRatio: preview.aspecto,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CameraPreview(controller),
+          TexturaCamera(preview: preview),
           CustomPaint(
-            painter: _PontosPainter(frame: frame, espelhar: espelhar),
+            painter: _PontosPainter(frame: frame, espelhar: preview.espelhar),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Só a textura da câmera, girada e espelhada como o usuário deve ver.
+/// O `RepaintBoundary` isola a textura: o redesenho dos pontos a cada
+/// detecção não obriga a recompor a imagem.
+class TexturaCamera extends StatelessWidget {
+  const TexturaCamera({super.key, required this.preview});
+
+  final PreviewCamera preview;
+
+  @override
+  Widget build(BuildContext context) {
+    final buffer = preview.tamanhoBuffer;
+    return RepaintBoundary(
+      child: FittedBox(
+        fit: BoxFit.fill,
+        child: Transform.flip(
+          flipX: preview.espelhar,
+          child: RotatedBox(
+            quarterTurns: preview.quartosDeVolta,
+            child: SizedBox(
+              width: buffer.width,
+              height: buffer.height,
+              child: Texture(textureId: preview.textureId),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -101,7 +96,7 @@ class _PontosPainter extends CustomPainter {
 
   final HandFrame? frame;
 
-  /// O preview da câmera frontal vem espelhado; os pontos não.
+  /// A imagem da câmera frontal é espelhada; os pontos da análise não.
   final bool espelhar;
 
   @override

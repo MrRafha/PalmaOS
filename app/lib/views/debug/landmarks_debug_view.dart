@@ -28,7 +28,7 @@ class _LandmarksDebugViewState extends State<LandmarksDebugView> {
   Widget build(BuildContext context) {
     final vm = context.watch<HandTrackingViewModel>();
     final gestos = context.watch<GestureViewModel>();
-    final controller = vm.cameraController;
+    final preview = vm.preview;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -37,15 +37,12 @@ class _LandmarksDebugViewState extends State<LandmarksDebugView> {
           texto: vm.erro ?? 'Erro desconhecido',
           acao: vm.iniciar,
         ),
-        _ when controller == null || !controller.value.isInitialized =>
-          const Center(child: CircularProgressIndicator()),
+        _ when preview == null => const Center(
+          child: CircularProgressIndicator(),
+        ),
         _ => Stack(
           children: [
-            CameraFundo(
-              controller: controller,
-              frame: vm.frame,
-              espelhar: vm.isFrontal,
-            ),
+            CameraFundo(preview: preview, frame: vm.frame),
             Positioned(
               top: MediaQuery.paddingOf(context).top + 8,
               left: 8,
@@ -98,7 +95,8 @@ class _PainelInfo extends StatelessWidget {
     final frame = vm.frame;
     final tamanho = frame?.tamanhoImagem;
     final linhas = [
-      '${vm.fps} fps  ·  ${vm.latenciaMs} ms',
+      'Detecção: ${vm.fps} fps  ·  ${vm.latenciaMs} ms',
+      'Câmera: ${vm.fpsCamera.toStringAsFixed(1)} fps',
       'Motor: ${vm.usaGpu ? 'GPU (CompiledModel)' : 'CPU (XNNPACK)'}'
           '${vm.ocupado ? '  …trocando' : ''}',
       'Câmera: ${vm.isFrontal ? 'frontal' : 'traseira'}'

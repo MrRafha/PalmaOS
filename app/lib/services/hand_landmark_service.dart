@@ -2,9 +2,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:ui' show Offset, Size;
 
-import 'package:camera/camera.dart';
-import 'package:flutter/services.dart' show DeviceOrientation;
-import 'package:flutter_litert/flutter_litert.dart' show FrameThrottle;
 import 'package:hand_detection/hand_detection.dart';
 
 import '../models/hand_frame.dart';
@@ -14,8 +11,8 @@ import 'medidor_desempenho.dart';
 /// Recebe frames da câmera e devolve os 21 pontos da mão em pixels.
 ///
 /// Usa o `hand_detection` (modelos do MediaPipe em TFLite, num isolate).
-/// Frames que chegam enquanto outro está sendo processado são descartados,
-/// para a detecção não acumular atraso.
+/// Quem chama processa um frame por vez (a câmera nativa só entrega o
+/// próximo quando este termina), então nada se acumula.
 class HandLandmarkService {
   /// [rastrear]: segue a mão entre frames (vídeo). Desligar para fotos
   /// independentes (Laboratório), senão a região de uma foto é reaproveitada
@@ -31,7 +28,6 @@ class HandLandmarkService {
   static const int maxDim = 640;
 
   HandDetector? _detector;
-  final FrameThrottle _throttle = FrameThrottle();
 
   /// Rotação usada no último frame (para a tela de debug e as notas técnicas).
   CameraFrameRotation? ultimaRotacao;
@@ -55,58 +51,8 @@ class HandLandmarkService {
     );
   }
 
-  /// Processa um frame. Devolve `null` se o frame foi descartado (detector
-  /// ocupado); caso contrário, um [HandFrame] com ou sem mão.
-  Future<HandFrame?> processar(
-    CameraImage imagem, {
-    required int sensorOrientation,
-    required bool isFrontal,
-    DeviceOrientation orientacaoAparelho = DeviceOrientation.portraitUp,
-  }) {
-    final detector = _detector;
-    if (detector == null) return Future.value(null);
-
-    return _throttle.run(() async {
-      final rotacao = rotationForFrame(
-        width: imagem.width,
-        height: imagem.height,
-        sensorOrientation: sensorOrientation,
-        isFrontCamera: isFrontal,
-        deviceOrientation: orientacaoAparelho,
-      );
-      ultimaRotacao = rotacao;
-
-      final tamanho = detectionSize(
-        width: imagem.width,
-        height: imagem.height,
-        rotation: rotacao,
-        maxDim: maxDim,
-      );
-
-      // Igual ao `detectFromCameraImage`, separado em duas partes para
-      // medir a preparação (thread da interface) e a detecção (isolate).
-      final relogio = Stopwatch()..start();
-      final quadro = prepareCameraFrameFromImage(imagem, rotation: rotacao);
-      medidor?.tempo(EtapaPipeline.preparar, relogio.elapsed);
-      if (quadro == null) return HandFrame(pontos: null, tamanhoImagem: tamanho);
-      relogio.reset();
-      final maos = await detector.detectFromCameraFrame(quadro, maxDim: maxDim);
-      medidor?.tempo(EtapaPipeline.detectar, relogio.elapsed);
-
-      if (maos.isEmpty || !maos.first.hasLandmarks) {
-        return HandFrame(pontos: null, tamanhoImagem: tamanho);
-      }
-      final mao = maos.first;
-      return HandFrame(
-        pontos: [for (final p in mao.landmarks) Offset(p.x, p.y)],
-        tamanhoImagem: tamanho,
-        score: mao.score,
-      );
-    });
-  }
-
-  /// Processa um frame da câmera nativa (Etapa 8b). Não descarta frames:
-  /// quem chama só pede o próximo quando este termina.
+  /// Processa um frame da câmera. Devolve `null` se o detector não está
+  /// pronto; caso contrário, um [HandFrame] com ou sem mão.
   Future<HandFrame?> processarQuadro(QuadroCamera q) async {
     final detector = _detector;
     if (detector == null) return null;
@@ -171,14 +117,12 @@ class HandLandmarkService {
   /// Chamar ao trocar de câmera, para não reaproveitar a região da mão
   /// do frame anterior.
   Future<void> reiniciarRastreamento() async {
-    _throttle.reset();
     await _detector?.resetTracking();
   }
 
   Future<void> liberar() async {
     final detector = _detector;
     _detector = null;
-    _throttle.reset();
     await detector?.dispose();
   }
 }

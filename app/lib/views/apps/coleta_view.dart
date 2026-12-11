@@ -70,7 +70,7 @@ class _AreaCamera extends StatelessWidget {
   Widget build(BuildContext context) {
     final rastreamento = context.watch<HandTrackingViewModel>();
     final coleta = context.watch<CollectionViewModel>();
-    final controller = rastreamento.cameraController;
+    final preview = rastreamento.preview;
 
     if (rastreamento.estado == EstadoRastreamento.erro) {
       return Center(
@@ -83,7 +83,7 @@ class _AreaCamera extends StatelessWidget {
         ),
       );
     }
-    if (controller == null || !controller.value.isInitialized) {
+    if (preview == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -93,11 +93,7 @@ class _AreaCamera extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Center(
-            child: HandPreview(
-              controller: controller,
-              frame: rastreamento.frame,
-              espelhar: rastreamento.isFrontal,
-            ),
+            child: HandPreview(preview: preview, frame: rastreamento.frame),
           ),
           Positioned(
             top: 8,
@@ -170,7 +166,10 @@ class _PainelControles extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (coleta.erro != null)
-              Text(coleta.erro!, style: TextStyle(color: tema.colorScheme.error)),
+              Text(
+                coleta.erro!,
+                style: TextStyle(color: tema.colorScheme.error),
+              ),
             TextField(
               controller: pessoaController,
               enabled: coleta.parado,

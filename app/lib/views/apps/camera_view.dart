@@ -15,19 +15,15 @@ class CameraView extends StatelessWidget {
   Widget build(BuildContext context) {
     final rastreamento = context.watch<HandTrackingViewModel>();
     final camera = context.watch<CameraAppViewModel>();
-    final controller = rastreamento.cameraController;
+    final preview = rastreamento.preview;
 
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          if (controller != null && controller.value.isInitialized)
-            CameraFundo(
-              controller: controller,
-              frame: rastreamento.frame,
-              espelhar: rastreamento.isFrontal,
-            )
+          if (preview != null)
+            CameraFundo(preview: preview, frame: rastreamento.frame)
           else
             const Center(child: CircularProgressIndicator()),
           // Flash branco a cada foto.
@@ -62,7 +58,9 @@ class CameraView extends StatelessWidget {
                   _Miniatura(camera: camera),
                   HoverTarget(
                     raio: 48,
-                    aoAcionar: camera.salvando ? null : camera.tirarFoto,
+                    aoAcionar: camera.salvando || !rastreamento.fotoDisponivel
+                        ? null
+                        : camera.tirarFoto,
                     child: Container(
                       width: 96,
                       height: 96,

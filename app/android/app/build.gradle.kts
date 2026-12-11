@@ -50,8 +50,7 @@ flutter {
 }
 
 dependencies {
-    // Câmera nativa (Etapa 8b). Mesma versão do camera_android_camerax, para
-    // não haver duas versões do CameraX no app.
+    // Câmera do app (Etapa 8b): CameraX direto no PalmaCameraPlugin.kt.
     val cameraxVersion = "1.6.2"
     implementation("androidx.camera:camera-core:$cameraxVersion")
     implementation("androidx.camera:camera-camera2:$cameraxVersion")

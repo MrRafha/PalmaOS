@@ -6,8 +6,7 @@ enum AppInterno {
   sobre('Gestos'),
   laboratorio('Laboratório'),
   coleta('Coleta de dados'),
-  pontos('Pontos da mão'),
-  cameraNativa('Câmera nativa');
+  pontos('Pontos da mão');
 
   const AppInterno(this.rotulo);
   final String rotulo;
@@ -16,16 +15,13 @@ enum AppInterno {
   /// o modelo): o shell ignora os comandos de gesto, senão a mão aberta
   /// fecharia o app no meio da coleta. Sai pelo botão voltar do Android.
   bool get pausaGestos =>
-      this == AppInterno.coleta ||
-      this == AppInterno.pontos ||
-      this == AppInterno.cameraNativa;
+      this == AppInterno.coleta || this == AppInterno.pontos;
 
   /// Apps que já mostram a câmera; neles o shell esconde a miniatura.
   bool get mostraCamera =>
       this == AppInterno.camera ||
       this == AppInterno.coleta ||
-      this == AppInterno.pontos ||
-      this == AppInterno.cameraNativa;
+      this == AppInterno.pontos;
 }
 
 /// Modo de exibição do shell. O modo óculos chega na etapa 8.
