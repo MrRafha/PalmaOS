@@ -34,6 +34,9 @@ class GestureViewModel extends ChangeNotifier {
   HandFrame? _ultimoFrame;
   Offset? _posicaoCursor;
 
+  /// Última linha `[gesto]` escrita (só escreve quando algo muda).
+  String? _ultimoRastro;
+
   /// Ponta do indicador suavizada, normalizada na imagem da câmera (0–1);
   /// `null` = sem cursor. O shell converte para a
   /// tela com `coverParaTela` e [tamanhoImagem].
@@ -96,6 +99,7 @@ class GestureViewModel extends ChangeNotifier {
       pulso: pulso,
       cursor: _posicaoCursor,
     );
+    _rastrear(frame, pose, novos, agora);
     for (final c in novos) {
       _comandos.add(c);
       if (c is! Arrastar) {
@@ -104,6 +108,40 @@ class GestureViewModel extends ChangeNotifier {
       }
     }
     notifyListeners();
+  }
+
+  /// Rastro dos gestos no log (`adb logcat`, tag `flutter`, linhas
+  /// `[gesto]`), para ajustar o clique: pose crua do classificador com a
+  /// confiança, pose estável, estado da máquina e comandos. Só escreve
+  /// quando algo muda; fica desligado no build de release.
+  void _rastrear(
+    HandFrame frame,
+    HandPose? estavel,
+    List<GestureCommand> novos,
+    Duration agora,
+  ) {
+    if (kReleaseMode) return;
+    final r = frame.pose;
+    final cru = frame.pontos == null
+        ? 'sem-mao'
+        : r == null
+        ? '?'
+        : '${r.pose.name} ${(r.confianca * 100).round()}%';
+    final comandos = [
+      for (final c in novos)
+        if (c is! Arrastar) c.runtimeType.toString(),
+    ];
+    // Confiança em faixas de 10%, para não escrever a cada frame.
+    final chave =
+        '${r?.pose.name}${r == null ? '' : (r.confianca * 10).floor()}'
+        '|${estavel?.name}|${_maquina.estado.name}|$comandos';
+    if (chave == _ultimoRastro && comandos.isEmpty) return;
+    _ultimoRastro = chave;
+    debugPrint(
+      '[gesto] ${agora.inMilliseconds}ms cru=$cru '
+      'estavel=${estavel?.name ?? '-'} estado=${_maquina.estado.name}'
+      '${comandos.isEmpty ? '' : ' -> ${comandos.join(',')}'}',
+    );
   }
 
   static Duration Function() _relogioPadrao() {
