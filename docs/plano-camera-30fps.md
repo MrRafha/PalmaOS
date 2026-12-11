@@ -63,11 +63,13 @@ Sem medir, não dá para saber se a mudança ajudou.
 
 Antes de trocar o app inteiro, um teste isolado na tela "Pontos da mão":
 
-- [ ] `PalmaCameraPlugin.kt`: abre a traseira com CameraX, `Preview` numa textura do Flutter, `ImageAnalysis` 320×240 entregando frames por canal.
-- [ ] Mostrar a textura e o fps da câmera.
-- [ ] Mandar os frames para o `hand_detection` pelo adaptador `QuadroCamera` e desenhar os pontos sobre a textura HD.
+- [x] `PalmaCameraPlugin.kt`: abre a traseira com CameraX, `Preview` numa textura do Flutter, `ImageAnalysis` 320×240 entregando frames por canal.
+- [x] Mostrar a textura e o fps da câmera.
+- [x] Mandar os frames para o `hand_detection` pelo adaptador `QuadroCamera` e desenhar os pontos sobre a textura HD.
 
 Feito sem o celular (07/12/2026), aguardando teste: app "Câmera nativa" na home (`CameraNativaView`), `PalmaCameraPlugin.kt`, `CameraNativaService`, `QuadroCamera` (com teste). Decisão: **preview 1280×960 e análise 320×240, ambos 4:3** (proporção do sensor). Assim as duas imagens têm o mesmo campo de visão sem `ViewPort`, e o fundo usa o sensor inteiro (campo maior no óculos). A rotação do preview vem do sensor; o botão de girar na tela corrige à mão se estiver errada no M32 (anotar qual giro ficou certo).
+
+Testado no M32 em 11/12/2026: imagem HD a 29+ fps, em pé sem giro extra, pontos alinhados com a mão e detecção de 13,7 para 15–18 fps (ver notas técnicas). Pendente para as próximas fases: interface com 56–75% de quadros lentos e detector ~15 ms mais lento.
 
 **Pronto quando:** imagem HD a 30 fps na tela, pontos da mão aparecendo **alinhados com a mão** na imagem HD e nenhuma regressão nos fps da detecção. Se o CameraX não conseguir preview HD + análise juntos no M32, a alternativa é Camera2 com duas `Surface` (avaliar aqui, antes de investir mais).
 

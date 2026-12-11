@@ -68,3 +68,19 @@ Faixa de fps da câmera com o plugin `camera` (`dumpsys media.camera`): `preview
 - **O modo debug não explicava os 13 fps**: em profile o número é o mesmo. Hipótese 3 descartada.
 - **Interface:** 8–9% dos quadros passam de 16 ms, entre a meta (< 5%) e o mínimo aceitável (< 10%).
 - Não medidos: debug lado a lado e carregando × bateria. Com o teto de 15 fps vindo da câmera, não mudariam a conclusão.
+
+## Etapa 8b, Fase 1 — prova de conceito da câmera nativa (11/12/2026)
+
+App "Câmera nativa", Galaxy M32, câmera traseira, profile, cerca de 1 min com a mão na frente.
+
+| | Câmera antiga (Fase 0) | Câmera nativa (Fase 1) |
+|---|---|---|
+| Imagem na tela | 320×240, ~15 fps | HD 4:3, 29+ fps, estável e nítida |
+| fps da detecção | 13,7 | 15–18 |
+| Detector: média / p90 | 35–42 / 51–58 ms | 48–58 / 75–106 ms |
+| Quadros da interface > 16 ms | 8–9% | 56–75% |
+
+- **Rotação:** a imagem abre em pé sem giro extra, então a rotação vinda do sensor está certa no M32. O botão de girar só gira o desenho; não muda a captura.
+- **Alinhamento:** os pontos da mão ficam em cima da mão, nos lugares certos. Preview e análise em 4:3 têm o mesmo campo de visão, como previsto.
+- **Faixa de fps fixa funciona:** a imagem chega a 29+ fps, contra 14,6 com o plugin `camera`.
+- **Custo novo:** a interface perde mais da metade dos quadros e o detector ficou ~15 ms mais lento. Hipótese: CPU e GPU divididas entre compor a textura HD a 30 fps e rodar o detector, mais a tela de depuração redesenhando texto a cada quadro. A imagem não sofre porque a textura é composta fora do Dart. Atacar na Fase 2 (tela enxuta) e na Fase 3 (detecção mais leve).
