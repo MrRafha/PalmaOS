@@ -9,15 +9,19 @@ import 'pose_classifier.dart';
 /// - a pose só muda depois de aparecer em [framesParaEstabilizar] frames
 ///   seguidos, então um frame isolado de outra pose não muda nada;
 /// - "sem mão" é tratado como uma pose a mais (`null`), com a mesma regra:
-///   uma falha isolada do detector não derruba o gesto.
+///   uma falha isolada do detector não derruba o gesto;
+/// - apontar e pinça (o clique) valem com [framesParaEstabilizarClique] frames.
 class PoseSmoother {
   PoseSmoother({
     this.limiar = GestureConfig.limiarConfianca,
     this.framesParaEstabilizar = GestureConfig.framesParaEstabilizar,
+    this.framesParaEstabilizarClique =
+        GestureConfig.framesParaEstabilizarClique,
   });
 
   final double limiar;
   final int framesParaEstabilizar;
+  final int framesParaEstabilizarClique;
 
   HandPose? _estavel;
   HandPose? _candidata;
@@ -44,7 +48,10 @@ class PoseSmoother {
       _candidata = pose;
       _contagem = 1;
     }
-    if (_contagem >= framesParaEstabilizar) _estavel = pose;
+    final precisa = pose == HandPose.apontar || pose == HandPose.pinca
+        ? framesParaEstabilizarClique
+        : framesParaEstabilizar;
+    if (_contagem >= precisa) _estavel = pose;
     return _estavel;
   }
 

@@ -234,6 +234,22 @@ void main() {
       expect(p.estavel, HandPose.apontar);
     });
 
+    test('apontar e pinça valem com 2 frames; as outras poses com 3', () {
+      final p = PoseSmoother();
+      p.adicionar(resultado(HandPose.apontar));
+      expect(p.estavel, isNull);
+      p.adicionar(resultado(HandPose.apontar));
+      expect(p.estavel, HandPose.apontar);
+      p.adicionar(resultado(HandPose.pinca));
+      p.adicionar(resultado(HandPose.pinca));
+      expect(p.estavel, HandPose.pinca);
+      p.adicionar(resultado(HandPose.punho));
+      p.adicionar(resultado(HandPose.punho));
+      expect(p.estavel, HandPose.pinca);
+      p.adicionar(resultado(HandPose.punho));
+      expect(p.estavel, HandPose.punho);
+    });
+
     test('a pose muda depois de 3 frames seguidos', () {
       final p = PoseSmoother();
       p.adicionar(resultado(HandPose.aberta));

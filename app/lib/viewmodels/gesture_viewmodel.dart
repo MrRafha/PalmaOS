@@ -126,7 +126,8 @@ class GestureViewModel extends ChangeNotifier {
         ? 'sem-mao'
         : r == null
         ? '?'
-        : '${r.pose.name} ${(r.confianca * 100).round()}%';
+        : '${r.pose.name} ${(r.confianca * 100).round()}% '
+              'mao=${(frame.score * 100).round()}%';
     final comandos = [
       for (final c in novos)
         if (c is! Arrastar) c.runtimeType.toString(),

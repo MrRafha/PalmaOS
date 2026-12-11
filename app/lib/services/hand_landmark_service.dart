@@ -4,6 +4,8 @@ import 'dart:ui' show Offset, Size;
 
 import 'package:hand_detection/hand_detection.dart';
 
+import '../config/gesture_config.dart';
+
 import '../models/hand_frame.dart';
 import '../models/quadro_camera.dart';
 import 'medidor_desempenho.dart';
@@ -48,6 +50,8 @@ class HandLandmarkService {
       // palma para achar uma mão nova: mais rápido e com menos "piscadas".
       enableTracking: rastrear,
       useCompiledModel: usarGpu,
+      detectorConf: GestureConfig.detectorConfiancaPalma,
+      minLandmarkScore: GestureConfig.detectorConfiancaPontos,
     );
   }
 

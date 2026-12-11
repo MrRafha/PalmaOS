@@ -16,6 +16,27 @@ abstract final class GestureConfig {
   /// Frames seguidos com a mesma pose para ela valer (suavização).
   static const int framesParaEstabilizar = 3;
 
+  /// Frames seguidos para apontar e pinça valerem (as poses do clique).
+  ///
+  /// 11/12: 3 → 2. No teste do Treino 4 ~9 tentativas de clique se
+  /// perderam porque a pinça aparecia confiante em 2 frames seguidos e
+  /// depois oscilava; a 13 fps cada frame a menos tira ~75 ms do clique.
+  static const int framesParaEstabilizarClique = 2;
+
+  // ---------- detector de mão (hand_detection) ----------
+
+  /// Confiança mínima do detector de palma para achar uma mão **nova**.
+  /// Com o rastreamento ligado, uma mão já achada é seguida sem passar por
+  /// este limiar.
+  ///
+  /// 11/12: 0,5 (padrão) → 0,7. No teste do Treino 4, 25 das 55 aparições
+  /// de mão duraram menos de 400 ms (objetos do fundo vistos como mão).
+  static const double detectorConfiancaPalma = 0.7;
+
+  /// Confiança mínima dos pontos para manter a mão. Fica no padrão: subir
+  /// faz a mão sumir na pinça, quando os dedos se escondem.
+  static const double detectorConfiancaPontos = 0.5;
+
   // ---------- comandos ----------
 
   /// apontar → pinça → apontar mais curto que isto é um clique; pinça mais
