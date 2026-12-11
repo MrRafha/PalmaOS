@@ -50,10 +50,10 @@ Cada fase termina com um critério de "pronto". Se não passar, não seguimos pa
 
 Sem medir, não dá para saber se a mudança ajudou.
 
-- [ ] Instrumentar o pipeline atual com tempos por etapa: chegada do frame, entrada no isolate, detecção, classificação, notificação da interface. Contadores separados para **fps da câmera** (frames recebidos) e **fps da detecção** (frames processados).
-- [ ] Ler a faixa de fps que a câmera está usando (`adb logcat` / `dumpsys media.camera` com o app aberto).
-- [ ] Medir em `flutter run --profile`: debug × profile, quarto claro × escuro, carregando × bateria.
-- [ ] Registrar em `docs/notas-tecnicas.md` (tabela "antes").
+- [x] Instrumentar o pipeline atual com tempos por etapa: chegada do frame, entrada no isolate, detecção, classificação, notificação da interface. Contadores separados para **fps da câmera** (frames recebidos) e **fps da detecção** (frames processados).
+- [x] Ler a faixa de fps que a câmera está usando (`adb logcat` / `dumpsys media.camera` com o app aberto).
+- [x] Medir em `flutter run --profile`: debug × profile, quarto claro × escuro, carregando × bateria. Feito em profile, claro × escuro, com e sem mão; debug e carregando × bateria ficaram de fora (ver notas técnicas).
+- [x] Registrar em `docs/notas-tecnicas.md` (tabela "antes").
 
 **Pronto quando:** sabemos quanto de cada frame é câmera, cópia, detecção e interface, e qual hipótese pesa mais.
 
