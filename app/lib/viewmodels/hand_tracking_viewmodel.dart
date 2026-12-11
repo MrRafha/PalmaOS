@@ -8,6 +8,7 @@ import '../models/hand_frame.dart';
 import '../services/camera_service.dart';
 import '../services/feature_extractor.dart';
 import '../services/hand_landmark_service.dart';
+import '../services/medidor_desempenho.dart';
 import '../services/pose_classifier.dart';
 
 enum EstadoRastreamento { iniciando, rodando, erro }
@@ -21,7 +22,12 @@ class HandTrackingViewModel extends ChangeNotifier {
     Future<PoseClassifier> Function()? carregarClassificador,
   }) : _camera = camera ?? CameraService(),
        _detector = detector ?? HandLandmarkService(),
-       _carregarClassificador = carregarClassificador ?? PoseClassifier.carregar;
+       _carregarClassificador = carregarClassificador ?? PoseClassifier.carregar {
+    _detector.medidor ??= medidor;
+  }
+
+  /// Tempos do pipeline e fps da câmera × detecção, no log (Etapa 8b).
+  final MedidorDesempenho medidor = MedidorDesempenho();
 
   final CameraService _camera;
   final HandLandmarkService _detector;
@@ -186,6 +192,7 @@ class HandTrackingViewModel extends ChangeNotifier {
 
   Future<void> _aoReceberFrame(CameraImage imagem) async {
     if (_trocando || _liberado) return;
+    medidor.frameDaCamera();
     final relogio = Stopwatch()..start();
     final HandFrame? resultado;
     try {
@@ -204,9 +211,14 @@ class HandTrackingViewModel extends ChangeNotifier {
 
     final pontos = resultado.pontos;
     final classificador = _classificador;
+    final antesDaPose = relogio.elapsed;
     _frame = pontos != null && classificador != null
         ? resultado.comPose(classificador.classificar(_extrator.extrair(pontos)))
         : resultado;
+    medidor
+      ..tempo(EtapaPipeline.classificar, relogio.elapsed - antesDaPose)
+      ..tempo(EtapaPipeline.total, relogio.elapsed)
+      ..frameDetectado();
     _latenciaMs = relogio.elapsedMilliseconds;
     if (_contadorFps.tick()) _fps = _contadorFps.fps;
     notifyListeners();

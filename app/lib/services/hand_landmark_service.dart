@@ -8,6 +8,8 @@ import 'package:flutter_litert/flutter_litert.dart' show FrameThrottle;
 import 'package:hand_detection/hand_detection.dart';
 
 import '../models/hand_frame.dart';
+import '../models/quadro_camera.dart';
+import 'medidor_desempenho.dart';
 
 /// Recebe frames da câmera e devolve os 21 pontos da mão em pixels.
 ///
@@ -18,9 +20,12 @@ class HandLandmarkService {
   /// [rastrear]: segue a mão entre frames (vídeo). Desligar para fotos
   /// independentes (Laboratório), senão a região de uma foto é reaproveitada
   /// na seguinte.
-  HandLandmarkService({this.rastrear = true});
+  HandLandmarkService({this.rastrear = true, this.medidor});
 
   final bool rastrear;
+
+  /// Recebe o tempo de preparar e de detectar cada frame (Etapa 8b).
+  MedidorDesempenho? medidor;
 
   /// Lado maior da imagem entregue ao detector.
   static const int maxDim = 640;
@@ -78,11 +83,15 @@ class HandLandmarkService {
         maxDim: maxDim,
       );
 
-      final maos = await detector.detectFromCameraImage(
-        imagem,
-        rotation: rotacao,
-        maxDim: maxDim,
-      );
+      // Igual ao `detectFromCameraImage`, separado em duas partes para
+      // medir a preparação (thread da interface) e a detecção (isolate).
+      final relogio = Stopwatch()..start();
+      final quadro = prepareCameraFrameFromImage(imagem, rotation: rotacao);
+      medidor?.tempo(EtapaPipeline.preparar, relogio.elapsed);
+      if (quadro == null) return HandFrame(pontos: null, tamanhoImagem: tamanho);
+      relogio.reset();
+      final maos = await detector.detectFromCameraFrame(quadro, maxDim: maxDim);
+      medidor?.tempo(EtapaPipeline.detectar, relogio.elapsed);
 
       if (maos.isEmpty || !maos.first.hasLandmarks) {
         return HandFrame(pontos: null, tamanhoImagem: tamanho);
@@ -94,6 +103,39 @@ class HandLandmarkService {
         score: mao.score,
       );
     });
+  }
+
+  /// Processa um frame da câmera nativa (Etapa 8b). Não descarta frames:
+  /// quem chama só pede o próximo quando este termina.
+  Future<HandFrame?> processarQuadro(QuadroCamera q) async {
+    final detector = _detector;
+    if (detector == null) return null;
+    ultimaRotacao = q.rotacao;
+    final (largura, altura) = q.tamanhoGirado;
+    final tamanho = detectionSize(
+      width: largura,
+      height: altura,
+      rotation: null, // já girado
+      maxDim: maxDim,
+    );
+
+    final relogio = Stopwatch()..start();
+    final frame = q.paraFrameDeteccao();
+    medidor?.tempo(EtapaPipeline.preparar, relogio.elapsed);
+    if (frame == null) return HandFrame(pontos: null, tamanhoImagem: tamanho);
+    relogio.reset();
+    final maos = await detector.detectFromCameraFrame(frame, maxDim: maxDim);
+    medidor?.tempo(EtapaPipeline.detectar, relogio.elapsed);
+
+    if (maos.isEmpty || !maos.first.hasLandmarks) {
+      return HandFrame(pontos: null, tamanhoImagem: tamanho);
+    }
+    final mao = maos.first;
+    return HandFrame(
+      pontos: [for (final p in mao.landmarks) Offset(p.x, p.y)],
+      tamanhoImagem: tamanho,
+      score: mao.score,
+    );
   }
 
   /// Detecta a mão numa foto (JPEG/PNG). Os pontos vêm em pixels da imagem
