@@ -50,17 +50,16 @@ import java.util.concurrent.Executors
  * - `ImageCapture` para as fotos do app Câmera, em resolução alta. Se o
  *   aparelho não aceitar os três usos juntos, abre sem ele (sem foto).
  *
+ * Só a câmera traseira (a que vê a mão no VR Box) e sem flash. O app é
+ * sempre na horizontal (`screenOrientation="landscape"` no manifesto).
+ *
  * Canal "palmaos/camera_nativa":
- * - `abrir` (frontal, rotacaoTela) → mapa com `textureId`, tamanhos,
- *   rotação do preview, faixa de fps, câmeras disponíveis;
- * - `orientar` (rotacaoTela) → nova rotação do preview;
+ * - `abrir` → mapa com `textureId`, tamanhos, rotação do preview e faixa
+ *   de fps;
  * - `proximo` → próximo frame da análise (mapa com planos YUV);
  * - `tirarFoto` → caminho do JPEG;
  * - `estatisticas` → fps da análise medido no Kotlin;
  * - `fechar`.
- *
- * `rotacaoTela` é a rotação da interface (`Surface.ROTATION_*`): 0 em
- * retrato, 1 no modo óculos (paisagem).
  */
 @ExperimentalCamera2Interop
 class PalmaCameraPlugin(
@@ -100,17 +99,8 @@ class PalmaCameraPlugin(
             "abrir" -> abrir(
                 larguraPreview = chamada.argument<Int>("larguraPreview") ?: 1280,
                 larguraAnalise = chamada.argument<Int>("larguraAnalise") ?: 320,
-                frontal = chamada.argument<Boolean>("frontal") ?: false,
-                rotacaoTela = chamada.argument<Int>("rotacaoTela") ?: Surface.ROTATION_0,
                 resultado = resultado,
             )
-            "orientar" -> {
-                val rotacaoTela = chamada.argument<Int>("rotacaoTela") ?: Surface.ROTATION_0
-                preview?.targetRotation = rotacaoTela
-                analise?.targetRotation = rotacaoTela
-                captura?.targetRotation = rotacaoTela
-                resultado.success(rotacaoPreview(rotacaoTela))
-            }
             "proximo" -> proximo(resultado)
             "tirarFoto" -> tirarFoto(resultado)
             "estatisticas" -> resultado.success(mapOf("fpsAnalise" to fpsAnalise))
@@ -125,8 +115,6 @@ class PalmaCameraPlugin(
     private fun abrir(
         larguraPreview: Int,
         larguraAnalise: Int,
-        frontal: Boolean,
-        rotacaoTela: Int,
         resultado: MethodChannel.Result,
     ) {
         fechar()
@@ -135,7 +123,7 @@ class PalmaCameraPlugin(
             try {
                 val p = futuro.get()
                 provedor = p
-                resultado.success(ligar(p, larguraPreview, larguraAnalise, frontal, rotacaoTela))
+                resultado.success(ligar(p, larguraPreview, larguraAnalise))
             } catch (e: Exception) {
                 Log.e(TAG, "Falha ao abrir a câmera", e)
                 fechar()
@@ -148,21 +136,15 @@ class PalmaCameraPlugin(
         p: ProcessCameraProvider,
         larguraPreview: Int,
         larguraAnalise: Int,
-        frontal: Boolean,
-        rotacaoTela: Int,
     ): Map<String, Any> {
-        val temFrontal = p.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
-        val temTraseira = p.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
-        val usarFrontal = if (frontal) temFrontal else !temTraseira
-        val seletor = if (usarFrontal) CameraSelector.DEFAULT_FRONT_CAMERA
-            else CameraSelector.DEFAULT_BACK_CAMERA
+        val seletor = CameraSelector.DEFAULT_BACK_CAMERA
         val info = p.availableCameraInfos.firstOrNull { seletor.filter(listOf(it)).isNotEmpty() }
-            ?: throw IllegalStateException("Nenhuma câmera encontrada")
+            ?: throw IllegalStateException("Câmera traseira não encontrada")
         val faixa = escolherFaixaFps(info)
 
         val novoPreview = Preview.Builder()
             .setResolutionSelector(seletor43(larguraPreview))
-            .setTargetRotation(rotacaoTela)
+            .setTargetRotation(ROTACAO_TELA)
             .also { Camera2Interop.Extender(it).setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, faixa) }
             .build()
 
@@ -170,7 +152,7 @@ class PalmaCameraPlugin(
             .setResolutionSelector(seletor43(larguraAnalise))
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_YUV_420_888)
-            .setTargetRotation(rotacaoTela)
+            .setTargetRotation(ROTACAO_TELA)
             .also { Camera2Interop.Extender(it).setCaptureRequestOption(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, faixa) }
             .build()
 
@@ -181,8 +163,9 @@ class PalmaCameraPlugin(
 
         val novaCaptura = ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+            .setFlashMode(ImageCapture.FLASH_MODE_OFF)
             .setResolutionSelector(seletor43(1920))
-            .setTargetRotation(rotacaoTela)
+            .setTargetRotation(ROTACAO_TELA)
             .build()
 
         p.unbindAll()
@@ -205,7 +188,7 @@ class PalmaCameraPlugin(
 
         val tamPreview = novoPreview.resolutionInfo?.resolution ?: Size(0, 0)
         val tamAnalise = novaAnalise.resolutionInfo?.resolution ?: Size(0, 0)
-        Log.i(TAG, "aberta: frontal=$usarFrontal preview=${tamPreview} analise=${tamAnalise} " +
+        Log.i(TAG, "aberta: preview=${tamPreview} analise=${tamAnalise} " +
             "fps=$faixa gira=$texturaGira foto=${captura != null}")
         return mapOf(
             "textureId" to novoProdutor.id(),
@@ -215,10 +198,7 @@ class PalmaCameraPlugin(
             "alturaAnalise" to tamAnalise.height,
             "rotacaoSensor" to info.sensorRotationDegrees,
             "texturaGira" to texturaGira,
-            "rotacaoPreview" to rotacaoPreview(rotacaoTela),
-            "frontal" to usarFrontal,
-            "temFrontal" to temFrontal,
-            "temTraseira" to temTraseira,
+            "rotacaoPreview" to rotacaoPreview(),
             "fotoDisponivel" to (captura != null),
             "fpsMin" to faixa.lower,
             "fpsMax" to faixa.upper,
@@ -226,14 +206,14 @@ class PalmaCameraPlugin(
     }
 
     /**
-     * Graus (horário) que o Dart gira a textura para ela ficar de pé com a
-     * interface em [rotacaoTela]. Mesma conta do `rotationDegrees` da
+     * Graus (horário) que o Dart gira a textura para ela ficar de pé na
+     * tela em paisagem. Mesma conta do `rotationDegrees` da
      * análise, então preview e pontos giram igual. Quando a textura já
      * aplica a rotação do sensor (`texturaGira`), falta só a da interface.
      */
-    private fun rotacaoPreview(rotacaoTela: Int): Int {
+    private fun rotacaoPreview(): Int {
         val info = infoCamera ?: return 0
-        val total = info.getSensorRotationDegrees(rotacaoTela)
+        val total = info.getSensorRotationDegrees(ROTACAO_TELA)
         return if (texturaGira) {
             (total - info.getSensorRotationDegrees(Surface.ROTATION_0) + 360) % 360
         } else {
@@ -389,5 +369,8 @@ class PalmaCameraPlugin(
 
     companion object {
         private const val TAG = "PalmaCamera"
+
+        /** Paisagem (`screenOrientation="landscape"`): a tela gira 90°. */
+        private const val ROTACAO_TELA = Surface.ROTATION_90
     }
 }

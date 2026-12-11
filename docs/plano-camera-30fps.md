@@ -76,11 +76,11 @@ Testado no M32 em 11/12/2026: imagem HD a 29+ fps, em pé sem giro extra, pontos
 ### Fase 2 — Trocar a câmera do app (1–2 dias)
 
 - [ ] `CameraService` passa a falar com o plugin nativo: `abrir(direcao, orientacao)`, `fechar`, `textureId`, `tamanhoPreview`, `rotacao`, `stream de QuadroCamera`, `tirarFoto`.
-- [ ] Orientação: retrato no suporte, paisagem no óculos (`setTargetRotation`), mantendo o que já funciona hoje.
+- [x] Orientação: **o app é sempre na horizontal** (decisão de 11/12/2026, travado no `AndroidManifest`); rotação fixa `ROTATION_90` no CameraX.
 - [ ] Ciclo de vida: pausar ao ir para segundo plano, reabrir ao voltar, soltar a câmera para a câmera do sistema (Laboratório).
 - [ ] `CameraFundo`, `HandPreview` e a miniatura usam `Texture(textureId)` em vez de `CameraPreview`.
-- [ ] App Câmera: foto pelo `ImageCapture` em resolução alta (hoje a foto sai do stream baixo) e flash.
-- [ ] Frontal continua disponível para depurar.
+- [ ] App Câmera: foto pelo `ImageCapture` em resolução alta (hoje a foto sai do stream baixo), sem flash.
+- [x] ~~Frontal continua disponível para depurar.~~ Decisão de 11/12/2026: **só câmera traseira e sem flash**; a frontal e a troca de câmera saíram do app.
 - [ ] Remover o plugin `camera` do `pubspec.yaml` se nada mais usar.
 - [ ] Testes Dart: adaptador `QuadroCamera` (planos, stride, tamanho) e o mapeamento imagem → tela com preview e análise de tamanhos diferentes.
 

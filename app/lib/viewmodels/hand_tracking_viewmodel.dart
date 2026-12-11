@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart'
-    show DeviceOrientation, PlatformException;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:hand_detection/hand_detection.dart'
     show CameraFrameRotation, FpsCounter;
 
@@ -62,9 +61,7 @@ class HandTrackingViewModel extends ChangeNotifier {
 
   /// Imagem da câmera para as telas; `null` enquanto ela está fechada.
   PreviewCamera? get preview => _camera.preview;
-  bool get isFrontal => _camera.isFrontal;
   bool get fotoDisponivel => _camera.fotoDisponivel;
-  bool get podeTrocarCamera => _camera.temDuasCameras && !_trocando;
   int get sensorOrientation => _camera.sensorOrientation;
   CameraFrameRotation? get rotacao => _detector.ultimaRotacao;
   bool get usaGpu => _detector.usaGpu;
@@ -126,22 +123,6 @@ class HandTrackingViewModel extends ChangeNotifier {
     await iniciar();
   }
 
-  /// Ajusta câmera e detector à orientação da interface: paisagem no modo
-  /// óculos, retrato no suporte. No modo óculos usa sempre a traseira.
-  Future<void> definirOrientacao(
-    DeviceOrientation orientacao, {
-    bool forcarTraseira = false,
-  }) async {
-    await _inicio;
-    await _camera.travarOrientacao(orientacao);
-    await _detector.reiniciarRastreamento();
-    if (forcarTraseira && _camera.isFrontal && podeTrocarCamera) {
-      await trocarCamera();
-    }
-    _frame = null;
-    if (!_liberado) notifyListeners();
-  }
-
   /// Tira uma foto em resolução alta com a câmera do rastreamento, sem
   /// parar a detecção. Devolve o caminho do JPEG.
   Future<String> tirarFoto() => _camera.tirarFoto();
@@ -191,27 +172,6 @@ class HandTrackingViewModel extends ChangeNotifier {
       // Sem modelo o app ainda mostra os pontos; só a pose fica de fora.
       _erroClassificador = 'Modelo de pose não carregou: $e';
       debugPrint(_erroClassificador);
-    }
-  }
-
-  Future<void> trocarCamera() async {
-    if (!podeTrocarCamera) return;
-    _trocando = true;
-    _frame = null;
-    _contadorFps.reset();
-    _fps = 0;
-    notifyListeners();
-    try {
-      _geracao++;
-      await _camera.trocarCamera();
-      await _detector.reiniciarRastreamento();
-      _iniciarLaco();
-    } on PlatformException catch (e) {
-      _estado = EstadoRastreamento.erro;
-      _erro = 'Erro ao trocar de câmera: ${_mensagemDeErro(e)}';
-    } finally {
-      _trocando = false;
-      if (!_liberado) notifyListeners();
     }
   }
 

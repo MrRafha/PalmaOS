@@ -157,7 +157,11 @@ void main() {
 
       // 0,2 → 0,6 em ~2 s = 0,2 larguras/s
       final lento = Simulador()
-        ..frames(HandPose.aberta, 60, pulso: (i) => Offset(0.2 + i * 0.0066, 0.5));
+        ..frames(
+          HandPose.aberta,
+          60,
+          pulso: (i) => Offset(0.2 + i * 0.0066, 0.5),
+        );
       expect(lento.nomes, isEmpty);
     });
 
@@ -287,14 +291,14 @@ void main() {
   });
 
   group('GestureViewModel', () {
-    test('liga pose, cursor e comandos; espelha a câmera frontal', () async {
+    test('liga pose, cursor e comandos', () async {
       var agora = Duration.zero;
       final rastreamento = HandTrackingViewModel();
       final vm = GestureViewModel(rastreamento, agora: () => agora);
       final recebidos = <String>[];
       final sub = vm.comandos.listen((c) => recebidos.add(c.nome));
 
-      // Indicador em x = 0,3 da imagem; espelhado vira 0,7.
+      // Indicador em x = 0,3 da imagem.
       HandFrame quadro(HandPose pose) => HandFrame(
         pontos: [
           for (var i = 0; i < 21; i++)
@@ -306,14 +310,14 @@ void main() {
       );
       void enviar(HandPose pose, int n) {
         for (var i = 0; i < n; i++) {
-          vm.processar(quadro(pose), espelhar: true);
+          vm.processar(quadro(pose));
           agora += passo;
         }
       }
 
       enviar(HandPose.apontar, 4);
       expect(vm.poseEstavel, HandPose.apontar);
-      expect(vm.cursor!.dx, closeTo(0.7, 1e-9));
+      expect(vm.cursor!.dx, closeTo(0.3, 1e-9));
       enviar(HandPose.pinca, 5);
       enviar(HandPose.apontar, 4);
       await Future<void>.delayed(Duration.zero);

@@ -6,8 +6,8 @@ import '../../viewmodels/hand_tracking_viewmodel.dart';
 import '../widgets/hand_preview.dart';
 import '../widgets/hover_target.dart';
 
-/// App Câmera: preview com os pontos da mão e botões grandes para tirar
-/// foto (clique por gesto ou toque) e trocar de câmera.
+/// App Câmera: preview com os pontos da mão e um botão grande para tirar
+/// foto (clique por gesto ou toque). Só câmera traseira, sem flash.
 class CameraView extends StatelessWidget {
   const CameraView({super.key});
 
@@ -83,21 +83,8 @@ class CameraView extends StatelessWidget {
                             ),
                     ),
                   ),
-                  HoverTarget(
-                    raio: 36,
-                    aoAcionar: rastreamento.podeTrocarCamera
-                        ? rastreamento.trocarCamera
-                        : null,
-                    child: Container(
-                      width: 72,
-                      height: 72,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white24,
-                      ),
-                      child: const Icon(Icons.cameraswitch, size: 36),
-                    ),
-                  ),
+                  // Mesma largura da miniatura, para o botão ficar no centro.
+                  const SizedBox(width: 72),
                 ],
               ),
             ),

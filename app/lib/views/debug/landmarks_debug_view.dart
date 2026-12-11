@@ -72,13 +72,6 @@ class _LandmarksDebugViewState extends State<LandmarksDebugView> {
             icon: const Icon(Icons.memory),
             label: Text(vm.usaGpu ? 'Usar CPU' : 'Usar GPU'),
           ),
-          const SizedBox(height: 12),
-          FloatingActionButton(
-            heroTag: 'camera',
-            onPressed: vm.podeTrocarCamera ? vm.trocarCamera : null,
-            tooltip: 'Trocar câmera',
-            child: const Icon(Icons.cameraswitch),
-          ),
         ],
       ),
     );
@@ -96,11 +89,10 @@ class _PainelInfo extends StatelessWidget {
     final tamanho = frame?.tamanhoImagem;
     final linhas = [
       'Detecção: ${vm.fps} fps  ·  ${vm.latenciaMs} ms',
-      'Câmera: ${vm.fpsCamera.toStringAsFixed(1)} fps',
+      'Câmera: ${vm.fpsCamera.toStringAsFixed(1)} fps'
+          '  (sensor ${vm.sensorOrientation}°)',
       'Motor: ${vm.usaGpu ? 'GPU (CompiledModel)' : 'CPU (XNNPACK)'}'
           '${vm.ocupado ? '  …trocando' : ''}',
-      'Câmera: ${vm.isFrontal ? 'frontal' : 'traseira'}'
-          '  (sensor ${vm.sensorOrientation}°)',
       'Rotação: ${vm.rotacao?.name ?? 'nenhuma'}',
       if (tamanho != null)
         'Imagem: ${tamanho.width.toInt()}×${tamanho.height.toInt()}',

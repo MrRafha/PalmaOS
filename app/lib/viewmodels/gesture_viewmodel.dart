@@ -34,8 +34,8 @@ class GestureViewModel extends ChangeNotifier {
   HandFrame? _ultimoFrame;
   Offset? _posicaoCursor;
 
-  /// Ponta do indicador suavizada, normalizada na imagem da câmera (0–1) e
-  /// já espelhada na frontal; `null` = sem cursor. O shell converte para a
+  /// Ponta do indicador suavizada, normalizada na imagem da câmera (0–1);
+  /// `null` = sem cursor. O shell converte para a
   /// tela com `coverParaTela` e [tamanhoImagem].
   Offset? get cursor => _posicaoCursor;
 
@@ -58,13 +58,12 @@ class GestureViewModel extends ChangeNotifier {
     final frame = _rastreamento.frame;
     if (frame == null || identical(frame, _ultimoFrame)) return;
     _ultimoFrame = frame;
-    processar(frame, espelhar: _rastreamento.isFrontal);
+    processar(frame);
   }
 
-  /// Processa um frame. [espelhar]: câmera frontal, cujo x é invertido para
-  /// ficar do ponto de vista do usuário (como o preview espelhado).
+  /// Processa um frame.
   @visibleForTesting
-  void processar(HandFrame frame, {bool espelhar = false}) {
+  void processar(HandFrame frame) {
     _ultimoFrame = frame;
     final agora = _agora();
     final pontos = frame.pontos;
@@ -73,8 +72,7 @@ class GestureViewModel extends ChangeNotifier {
     Offset? normalizar(Offset p) {
       final t = frame.tamanhoImagem;
       if (t.width <= 0 || t.height <= 0) return null;
-      final x = p.dx / t.width;
-      return Offset(espelhar ? 1 - x : x, p.dy / t.height);
+      return Offset(p.dx / t.width, p.dy / t.height);
     }
 
     final pulso = pontos == null ? null : normalizar(pontos[0]);

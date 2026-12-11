@@ -9,8 +9,8 @@ enum EstadoGesto { ocioso, cursor, pincaInicio, arrastando, maoAberta, punho }
 /// Máquina de estados de docs/gestos.md. Recebe a pose **já estável** (saída
 /// do `PoseSmoother`) e devolve os comandos do frame.
 ///
-/// Posições normalizadas (0–1) e do ponto de vista do usuário: na câmera
-/// frontal, quem chama já espelhou o x, para "direita" ser a direita dele.
+/// Posições normalizadas (0–1). Com a câmera traseira apontando para onde
+/// o usuário olha, a direita da imagem já é a direita dele.
 class GestureStateMachine {
   EstadoGesto _estado = EstadoGesto.ocioso;
   EstadoGesto get estado => _estado;

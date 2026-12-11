@@ -11,8 +11,9 @@ import 'views/shell/shell_view.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // Retrato por enquanto; o modo óculos (etapa 8) trata paisagem.
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // O PalmaOS é sempre na horizontal (também travado no AndroidManifest):
+  // é a posição do celular no VR Box e a da câmera traseira vendo a mão.
+  SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft]);
   runApp(const PalmaOSApp());
 }
 
@@ -46,21 +47,13 @@ class PalmaOSApp extends StatelessWidget {
   }
 }
 
-/// Shell ligado ao motor de gestos. Entrar no modo óculos gira a tela para
-/// paisagem, liga tela/brilho, trava a câmera em paisagem e usa a traseira.
+/// Shell ligado ao motor de gestos. Entrar no modo óculos liga tela cheia,
+/// tela sempre ligada e brilho máximo.
 ShellViewModel _criarShell(BuildContext context) {
-  final rastreamento = context.read<HandTrackingViewModel>();
   late final ShellViewModel shell;
   final oculos = OculosService(aoApertarVolume: () => shell.sairDoModoOculos());
   shell = ShellViewModel(
-    aoMudarModo: (modo) async {
-      final ligado = modo == ModoShell.oculos;
-      await oculos.ativar(ligado);
-      await rastreamento.definirOrientacao(
-        ligado ? OculosService.orientacaoOculos : DeviceOrientation.portraitUp,
-        forcarTraseira: ligado,
-      );
-    },
+    aoMudarModo: (modo) => oculos.ativar(modo == ModoShell.oculos),
   )..conectar(context.read<GestureViewModel>());
   return shell;
 }

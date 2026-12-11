@@ -53,10 +53,17 @@ class _ColetaViewState extends State<ColetaView> {
           ),
         ],
       ),
-      body: Column(
+      // Na horizontal: câmera à esquerda, controles numa coluna à direita
+      // (rola se o teclado ou a tela baixa não deixarem caber).
+      body: Row(
         children: [
           const Expanded(child: _AreaCamera()),
-          _PainelControles(pessoaController: _pessoaController),
+          SizedBox(
+            width: 380,
+            child: SingleChildScrollView(
+              child: _PainelControles(pessoaController: _pessoaController),
+            ),
+          ),
         ],
       ),
     );
@@ -102,17 +109,6 @@ class _AreaCamera extends StatelessWidget {
               rastreamento.frame?.temMao ?? false
                   ? '✋ mão detectada · ${rastreamento.fps} fps'
                   : 'sem mão · ${rastreamento.fps} fps',
-            ),
-          ),
-          Positioned(
-            top: 4,
-            right: 4,
-            child: IconButton.filledTonal(
-              tooltip: 'Trocar câmera',
-              onPressed: coleta.parado && rastreamento.podeTrocarCamera
-                  ? rastreamento.trocarCamera
-                  : null,
-              icon: const Icon(Icons.cameraswitch),
             ),
           ),
           if (coleta.fase == FaseColeta.contagem)

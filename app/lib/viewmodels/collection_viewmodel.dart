@@ -65,8 +65,9 @@ class CollectionViewModel extends ChangeNotifier {
   FaseColeta get fase => _fase;
   bool get parado => _fase == FaseColeta.parado;
 
-  CameraLado get cameraAtual =>
-      _rastreamento.isFrontal ? CameraLado.frontal : CameraLado.traseira;
+  /// O app só usa a traseira; `frontal` fica no CSV para as amostras
+  /// antigas.
+  CameraLado get cameraAtual => CameraLado.traseira;
 
   bool get podeGravar =>
       pronto &&

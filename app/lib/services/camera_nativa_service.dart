@@ -11,9 +11,6 @@ class InfoCameraNativa {
     required this.rotacaoSensor,
     required this.texturaGira,
     required this.rotacaoPreview,
-    required this.frontal,
-    required this.temFrontal,
-    required this.temTraseira,
     required this.fotoDisponivel,
     required this.fpsMin,
     required this.fpsMax,
@@ -32,9 +29,6 @@ class InfoCameraNativa {
     rotacaoSensor: m['rotacaoSensor']! as int,
     texturaGira: m['texturaGira']! as bool,
     rotacaoPreview: m['rotacaoPreview']! as int,
-    frontal: m['frontal']! as bool,
-    temFrontal: m['temFrontal']! as bool,
-    temTraseira: m['temTraseira']! as bool,
     fotoDisponivel: m['fotoDisponivel']! as bool,
     fpsMin: m['fpsMin']! as int,
     fpsMax: m['fpsMax']! as int,
@@ -55,10 +49,6 @@ class InfoCameraNativa {
   /// Graus (horário) para girar a textura e ela ficar de pé na tela.
   final int rotacaoPreview;
 
-  final bool frontal;
-  final bool temFrontal;
-  final bool temTraseira;
-
   /// `false` se o aparelho não aceitou foto junto com preview e análise.
   final bool fotoDisponivel;
 
@@ -68,10 +58,7 @@ class InfoCameraNativa {
 }
 
 /// Fala com o `PalmaCameraPlugin.kt` (canal "palmaos/camera_nativa").
-///
-/// `rotacaoTela` segue o `Surface.ROTATION_*` do Android: 0 = retrato,
-/// 1 = paisagem com o topo à esquerda, 2 = retrato invertido, 3 = paisagem
-/// com o topo à direita.
+/// Câmera traseira, com o app sempre na horizontal.
 class CameraNativaService {
   CameraNativaService({MethodChannel? canal})
     : _canal = canal ?? const MethodChannel('palmaos/camera_nativa');
@@ -79,27 +66,15 @@ class CameraNativaService {
   final MethodChannel _canal;
 
   Future<InfoCameraNativa> abrir({
-    bool frontal = false,
-    int rotacaoTela = 0,
     int larguraPreview = 1280,
     int larguraAnalise = 320,
   }) async {
     final m = await _canal.invokeMapMethod<Object?, Object?>('abrir', {
-      'frontal': frontal,
-      'rotacaoTela': rotacaoTela,
       'larguraPreview': larguraPreview,
       'larguraAnalise': larguraAnalise,
     });
     return InfoCameraNativa.doMapa(m!);
   }
-
-  /// Muda a rotação da interface sem reabrir a câmera. Devolve a nova
-  /// rotação do preview, em graus.
-  Future<int> orientar(int rotacaoTela) async =>
-      await _canal.invokeMethod<int>('orientar', {
-        'rotacaoTela': rotacaoTela,
-      }) ??
-      0;
 
   /// Espera o próximo frame da análise. `null` quando a câmera fechou.
   Future<QuadroCamera?> proximo() async {

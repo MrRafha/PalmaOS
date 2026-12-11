@@ -52,16 +52,14 @@ class HandPreview extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           TexturaCamera(preview: preview),
-          CustomPaint(
-            painter: _PontosPainter(frame: frame, espelhar: preview.espelhar),
-          ),
+          CustomPaint(painter: _PontosPainter(frame: frame)),
         ],
       ),
     );
   }
 }
 
-/// Só a textura da câmera, girada e espelhada como o usuário deve ver.
+/// Só a textura da câmera, girada para ficar de pé.
 /// O `RepaintBoundary` isola a textura: o redesenho dos pontos a cada
 /// detecção não obriga a recompor a imagem.
 class TexturaCamera extends StatelessWidget {
@@ -75,15 +73,12 @@ class TexturaCamera extends StatelessWidget {
     return RepaintBoundary(
       child: FittedBox(
         fit: BoxFit.fill,
-        child: Transform.flip(
-          flipX: preview.espelhar,
-          child: RotatedBox(
-            quarterTurns: preview.quartosDeVolta,
-            child: SizedBox(
-              width: buffer.width,
-              height: buffer.height,
-              child: Texture(textureId: preview.textureId),
-            ),
+        child: RotatedBox(
+          quarterTurns: preview.quartosDeVolta,
+          child: SizedBox(
+            width: buffer.width,
+            height: buffer.height,
+            child: Texture(textureId: preview.textureId),
           ),
         ),
       ),
@@ -92,12 +87,9 @@ class TexturaCamera extends StatelessWidget {
 }
 
 class _PontosPainter extends CustomPainter {
-  _PontosPainter({required this.frame, required this.espelhar});
+  _PontosPainter({required this.frame});
 
   final HandFrame? frame;
-
-  /// A imagem da câmera frontal é espelhada; os pontos da análise não.
-  final bool espelhar;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -109,7 +101,7 @@ class _PontosPainter extends CustomPainter {
       sourceHeight: frame!.tamanhoImagem.height,
       viewWidth: size.width,
       viewHeight: size.height,
-      mirror: espelhar,
+      mirror: false,
     );
     final tela = [for (final p in pontos) t.mapOffset(p)];
 
@@ -117,8 +109,7 @@ class _PontosPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PontosPainter old) =>
-      old.frame != frame || old.espelhar != espelhar;
+  bool shouldRepaint(_PontosPainter old) => old.frame != frame;
 }
 
 /// Desenha o esqueleto da mão já em coordenadas de tela: conexões, pontos,
