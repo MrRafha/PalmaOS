@@ -166,6 +166,32 @@ class DatasetRecorder {
     return apagadas;
   }
 
+  /// Começa um dataset do zero sem perder o anterior: renomeia o arquivo
+  /// atual para `features-AAAAMMDD-HHMMSS.csv` (mesma pasta) e cria um novo
+  /// só com o cabeçalho. Devolve o arquivo guardado, ou `null` se não havia
+  /// amostras (nesse caso nada é renomeado).
+  Future<File?> arquivarERecomecar(DateTime agora) async {
+    if (emSessao) throw StateError('Há uma sessão em andamento');
+    File? guardado;
+    if (total > 0 && await arquivo.exists()) {
+      String d(int v) => v.toString().padLeft(2, '0');
+      final carimbo =
+          '${agora.year}${d(agora.month)}${d(agora.day)}-'
+          '${d(agora.hour)}${d(agora.minute)}${d(agora.second)}';
+      final pasta = arquivo.parent.path;
+      final base = arquivo.uri.pathSegments.last.replaceAll(
+        RegExp(r'\.csv$'),
+        '',
+      );
+      guardado = await arquivo.rename('$pasta/$base-$carimbo.csv');
+    }
+    await arquivo.writeAsString('$cabecalho\n', flush: true);
+    _contagem.clear();
+    _tamanhoAntesDaUltima = null;
+    _contagemUltima = const {};
+    return guardado;
+  }
+
   /// Nome da pessoa como vai para o CSV: minúsculo, sem vírgulas nem
   /// espaços (o notebook separa treino e teste por esse campo).
   static String normalizarPessoa(String pessoa) => pessoa

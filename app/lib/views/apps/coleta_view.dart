@@ -27,6 +27,30 @@ class _ColetaViewState extends State<ColetaView> {
     });
   }
 
+  Future<void> _confirmarNovo(CollectionViewModel coleta) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Começar dataset novo?'),
+        content: Text(
+          'As ${coleta.total} amostras atuais não são apagadas: o arquivo é '
+          'guardado com a data no nome e a contagem volta a zero.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Começar do zero'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await coleta.comecarDatasetNovo();
+  }
+
   @override
   void dispose() {
     _pessoaController.dispose();
@@ -50,6 +74,13 @@ class _ColetaViewState extends State<ColetaView> {
             tooltip: 'Exportar features.csv',
             onPressed: coleta.podeExportar ? coleta.exportar : null,
             icon: const Icon(Icons.share),
+          ),
+          IconButton(
+            tooltip: 'Começar dataset novo',
+            onPressed: coleta.podeExportar
+                ? () => _confirmarNovo(coleta)
+                : null,
+            icon: const Icon(Icons.restart_alt),
           ),
         ],
       ),
