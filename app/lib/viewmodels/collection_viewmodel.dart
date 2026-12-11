@@ -148,6 +148,22 @@ class CollectionViewModel extends ChangeNotifier {
     _notificar();
   }
 
+  /// Guarda o `features.csv` atual com a data no nome e começa um vazio.
+  Future<void> comecarDatasetNovo() async {
+    final gravador = _gravador;
+    if (!podeExportar || gravador == null) return;
+    try {
+      final guardado = await gravador.arquivarERecomecar(_agora());
+      _mensagem = guardado == null
+          ? 'Dataset novo iniciado'
+          : 'Dataset novo iniciado. O anterior foi guardado como '
+                '${guardado.uri.pathSegments.last}';
+    } catch (e) {
+      _mensagem = 'Erro ao começar dataset novo: $e';
+    }
+    _notificar();
+  }
+
   Future<void> exportar() async {
     final gravador = _gravador;
     if (!podeExportar || gravador == null) return;

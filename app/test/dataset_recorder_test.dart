@@ -119,6 +119,41 @@ void main() {
     expect(g.podeDesfazer, isFalse, reason: 'só um nível de desfazer');
   });
 
+  test('dataset novo guarda o antigo com a data e zera a contagem', () async {
+    final g = DatasetRecorder(arquivo);
+    await g.carregar();
+    g.iniciarSessao();
+    g.adicionar(
+      pessoa: 'p01',
+      pose: HandPose.punho,
+      camera: CameraLado.traseira,
+      features: _features(3),
+    );
+    await g.encerrarSessao();
+    final antigo = await arquivo.readAsString();
+
+    final guardado = await g.arquivarERecomecar(
+      DateTime(2026, 12, 10, 9, 5, 7),
+    );
+    expect(guardado!.path, endsWith('features-20261210-090507.csv'));
+    expect(await guardado.readAsString(), antigo);
+    expect(await arquivo.readAsLines(), [DatasetRecorder.cabecalho]);
+    expect(g.total, 0);
+    expect(g.podeDesfazer, isFalse);
+
+    // Recarregar do disco confirma que o arquivo novo está vazio.
+    final outro = DatasetRecorder(arquivo);
+    await outro.carregar();
+    expect(outro.total, 0);
+  });
+
+  test('dataset novo sem amostras não cria arquivo guardado', () async {
+    final g = DatasetRecorder(arquivo);
+    await g.carregar();
+    expect(await g.arquivarERecomecar(DateTime(2026)), isNull);
+    expect(dir.listSync().length, 1);
+  });
+
   test('descartar a sessão não grava nada', () async {
     final g = DatasetRecorder(arquivo);
     await g.carregar();
@@ -144,7 +179,10 @@ void main() {
 
   test('recusa arquivo com outro cabeçalho', () async {
     await arquivo.writeAsString('a,b,c\n1,2,3\n');
-    await expectLater(DatasetRecorder(arquivo).carregar(), throwsFormatException);
+    await expectLater(
+      DatasetRecorder(arquivo).carregar(),
+      throwsFormatException,
+    );
   });
 
   test('normaliza o nome da pessoa', () {

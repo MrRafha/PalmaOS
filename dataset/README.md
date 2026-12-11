@@ -45,6 +45,13 @@ pessoa,classe,x0,y0,x1,y1,...,x20,y20
 
 As features já normalizadas, na ordem de `feature_names` em `trained_model/feature_spec.json`. Uma coluna extra `camera` (`frontal`/`traseira`) é opcional e é ignorada no treino.
 
+## Gerações do dataset
+
+- `features.csv`: a geração atual, começada do zero em 10/12/2026.
+- `arquivo/treino2-features.csv`: as 2134 amostras do Treino 2 (2 pessoas), guardadas para reproduzir os números de [`docs/resultados.md`](../docs/resultados.md).
+
+No app, o botão **Começar dataset novo** da Coleta faz o mesmo no celular: guarda o arquivo atual como `features-AAAAMMDD-HHMMSS.csv` e começa um vazio.
+
 ## Origem, licença e privacidade
 
 - Fotos tiradas pela equipe e por voluntários, **com autorização**.
